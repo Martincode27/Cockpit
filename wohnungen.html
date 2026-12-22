@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Wohnungen · Cockpit</title>
+<meta name="theme-color" content="#f4f5f7">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cockpit">
+<script>try{var t=localStorage.getItem("cockpit_theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#f4f5f7; --panel:#ffffff; --panel-2:#f8f9fb; --line:#e3e5ea; --line-2:#eceef2;
+  --ink:#14161b; --ink-2:#4a4f5c; --ink-3:#7c8190;
+  --brand:#c2272d; --work:#2563eb; --work-soft:#e6eefc; --on-work:#ffffff;
+  --good:#0f8a4f; --good-soft:#e3f4ea; --bad:#d23b3b; --bad-soft:#fbe7e7; --warn:#b77700; --warn-soft:#fbf1dc;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0f1115; --panel:#171a20; --panel-2:#1c2027; --line:#2a2f38; --line-2:#232730;
+    --ink:#f1f2f5; --ink-2:#b4b8c3; --ink-3:#848a98;
+    --brand:#ef5a5f; --work:#6ea2ff; --work-soft:#16233d; --on-work:#14161b;
+    --good:#3cc47e; --good-soft:#15301f; --bad:#f0625f; --bad-soft:#3a1c1c; --warn:#e2a63a; --warn-soft:#352a14;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f1115; --panel:#171a20; --panel-2:#1c2027; --line:#2a2f38; --line-2:#232730;
+  --ink:#f1f2f5; --ink-2:#b4b8c3; --ink-3:#848a98;
+  --brand:#ef5a5f; --work:#6ea2ff; --work-soft:#16233d; --on-work:#14161b;
+  --good:#3cc47e; --good-soft:#15301f; --bad:#f0625f; --bad-soft:#3a1c1c; --warn:#e2a63a; --warn-soft:#352a14;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.45}
+.wrap{max-width:1080px;margin:0 auto;padding-inline:16px;padding-block:18px 60px;display:grid;gap:16px}
+.wrap > *{min-width:0}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--work);outline-offset:2px;border-radius:4px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:-.01em}
+.logo i{width:12px;height:12px;border-radius:3px;background:var(--work);display:block;transform:rotate(45deg)}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+.link,.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 12px;border:1px solid var(--line);background:var(--panel);border-radius:8px;text-decoration:none;font:inherit;font-weight:500;font-size:13px;color:inherit;cursor:pointer;white-space:nowrap}
+.link:hover,.btn:hover{border-color:var(--ink-3)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.btn.big{padding:16px;font-size:17px;border-radius:12px;width:100%}
+.btn:disabled{opacity:.5;cursor:default}
+.muted{color:var(--ink-3)} .err{color:var(--bad);font-size:13px}
+.hint{font-size:12px;color:var(--ink-3)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border:1px solid var(--line);background:var(--panel);border-radius:999px;font-size:13px;font-weight:550;cursor:pointer;color:inherit;font-family:inherit}
+.chip[aria-pressed="true"]{border-color:var(--work);color:var(--work);background:var(--work-soft)}
+.field{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-2);font-weight:550}
+.field input,.field select{width:auto;padding:5px 8px;font-size:13px}
+.field input{width:76px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:grid;min-width:0}
+.card.neu{border-color:var(--good);box-shadow:0 0 0 1px var(--good)}
+.card.weg{opacity:.55}
+.card{position:relative}
+.gal{aspect-ratio:16/10;background:var(--panel-2);position:relative;overflow:hidden}
+.gal.leer{display:grid;place-items:center;font-size:13px}
+.gal .track,.lb .track{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.gal .track::-webkit-scrollbar,.lb .track::-webkit-scrollbar{display:none}
+.gal img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:center;cursor:zoom-in;display:block}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0 0 3px}
+.nav.prev{left:8px} .nav.next{right:8px}
+.cnt{position:absolute;right:8px;bottom:8px;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff}
+@media (hover:none){ .gal .nav{display:none} }
+.lb{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.92)}
+.lb img{flex:0 0 100%;width:100%;height:100%;object-fit:contain;scroll-snap-align:center}
+.lb .nav{width:46px;height:46px;font-size:30px}
+.lb .zu{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:20px;cursor:pointer}
+.lb .cnt{bottom:max(14px,env(safe-area-inset-bottom));right:50%;transform:translateX(50%);font-size:13px}
+.badge{position:absolute;top:8px;left:8px;z-index:2;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--good);color:#fff}
+.badge.weg{background:var(--ink-3)}
+.body{padding:12px 14px 14px;display:grid;gap:8px}
+.price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.price b{font-size:20px;font-weight:700}
+.facts{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--ink-2)}
+.t{font-weight:600;font-size:14px;line-height:1.3}
+.meta{font-size:12px;color:var(--ink-3)}
+.acts{display:flex;gap:8px}
+.acts .btn{flex:1}
+.acts .icon{flex:none;width:38px;padding:7px 0}
+.icon[aria-pressed="true"]{color:var(--warn);border-color:var(--warn)}
+.icon.okb{font-size:11.5px;font-weight:700;width:40px}
+.icon.okb[aria-pressed="true"]{color:var(--work);border-color:var(--work);background:var(--work-soft)}
+.badge.ok{left:auto;right:8px;background:var(--work)}
+.badge.fav{left:auto;right:8px;background:var(--warn)}
+.note{margin-left:auto;font-family:var(--mono);font-weight:700;font-size:13px;color:#fff;padding:2px 8px;border-radius:7px}
+ul.pm{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:5px}
+ul.pm li{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px}
+ul.pm li.p{background:var(--good-soft);color:var(--good)} ul.pm li.p::before{content:"✓ "}
+ul.pm li.m{background:var(--bad-soft);color:var(--bad)} ul.pm li.m::before{content:"✗ "}
+.status{font-size:12.5px;color:var(--ink-2)}
+.status.alt{color:var(--bad)}
+.login{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:48px 16px}
+.login form{width:100%;max-width:360px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px;display:grid;gap:14px}
+label.f{display:grid;gap:4px;font-size:12.5px;font-weight:600;color:var(--ink-2)}
+input,select{font:inherit;font-size:15px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel-2);color:var(--ink);width:100%;min-width:0}
+@media (max-width:900px){ .grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:600px){ .grid{grid-template-columns:minmax(0,1fr)} }
+</style>
+</head>
+<body>
+
+<div class="login" id="login" hidden>
+  <form id="login-form" autocomplete="on">
+    <div class="logo"><i></i>Wohnungen</div>
+    <div class="hint">Gleiche Anmeldung wie im Cockpit.</div>
+    <label class="f">E-Mail<input id="login-email" type="email" autocomplete="username" required></label>
+    <label class="f">Passwort<input id="login-pass" type="password" autocomplete="current-password" required></label>
+    <div class="err" id="login-err" role="alert" hidden></div>
+    <button type="submit" class="btn primary big" id="login-btn">Anmelden</button>
+  </form>
+</div>
+
+<div class="wrap" id="app" hidden>
+  <header class="top">
+    <div class="logo"><i></i>Wohnungen <span class="muted" style="font-size:13px;font-weight:500" id="ort"></span></div>
+    <nav class="links">
+      <a class="link" href="index.html">◆ Cockpit</a>
+      <button type="button" class="link" id="theme-btn" aria-label="Farbschema wechseln"></button>
+    </nav>
+  </header>
+  <div class="status" id="status"></div>
+  <div class="bar" id="ansicht" role="group" aria-label="Ansicht"></div>
+  <div class="bar">
+    <label class="field">bis <input id="max" type="number" inputmode="numeric" step="10" min="0"> € warm</label>
+    <label class="field">ab <select id="zi"><option value="0">egal</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select> Zi.</label>
+    <label class="field"><input id="wanne" type="checkbox" style="width:auto"> auch nur mit Wanne</label>
+    <label class="field">Sortieren <select id="sort"><option value="beste">Beste zuerst</option><option value="neu">Neueste zuerst</option><option value="preis">Günstigste zuerst</option><option value="qm">Größte zuerst</option></select></label>
+  </div>
+  <div class="grid" id="grid"><div class="muted">Wird geladen …</div></div>
+  <div class="hint">Quellen: <span id="quellen"></span>, etwa halbstündlich abgefragt, solange der PC läuft. Große Portale sind nicht dabei, dafür deren eigene Suchaufträge nutzen. „Neu“ = in den letzten 48 Stunden aufgetaucht. Die Bewertung richtet sich nach den gespeicherten Vorlieben; Filter merkt sich die Seite.</div>
+</div>
+
+<script>
+(function(){
+  // ---------- Grundlagen ----------
+  const SUPABASE_URL = "https://qqsxtzbukkneptegkbkf.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_pOBjg9lbOcJwV-4qz9ilAw_YZwADBCT"; // öffentlich gedacht, Schutz über Login + RLS
+  const SESSION_KEY = "cockpit_session";                                  // gleiche Sitzung wie Cockpit/Journal
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const eur = v => v == null ? "?" : Number(v).toLocaleString("de-DE", {minimumFractionDigits:0, maximumFractionDigits:0}) + " €";
+  const de = v => Number(v).toLocaleString("de-DE", {maximumFractionDigits:1});
+  function ago(ts){ const m = Math.round((Date.now() - new Date(ts).getTime())/6e4); if(m < 60) return `vor ${Math.max(m,0)} Min.`; const h = Math.round(m/60); if(h < 48) return `vor ${h} Std.`; return `vor ${Math.round(h/24)} Tagen`; }
+  const NEU_MS = 48 * 3600e3;
+
+  // ---------- Supabase ----------
+  function loadSession(){ try{ return JSON.parse(localStorage.getItem(SESSION_KEY)); }catch(e){ return null; } }
+  function saveSession(s){ try{ s ? localStorage.setItem(SESSION_KEY, JSON.stringify(s)) : localStorage.removeItem(SESSION_KEY); }catch(e){} }
+  async function authRequest(grant, body){
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=${grant}`, {method:"POST", headers:{apikey:SUPABASE_KEY, "Content-Type":"application/json"}, body:JSON.stringify(body)});
+    const d = await res.json().catch(() => ({}));
+    if(!res.ok) throw Object.assign(new Error(d.error_description || d.msg || d.message || ("HTTP " + res.status)), {status:res.status});
+    const s = {access_token:d.access_token, refresh_token:d.refresh_token, expires_at:d.expires_at || Math.floor(Date.now()/1000) + (d.expires_in || 3600), email:d.user && d.user.email};
+    saveSession(s); return s;
+  }
+  async function validSession(){
+    const s = loadSession();
+    if(!s || !s.refresh_token) return null;
+    if(s.expires_at - 60 > Date.now()/1000) return s;
+    try{ return await authRequest("refresh_token", {refresh_token:s.refresh_token}); }
+    catch(e){ if(e.status >= 400 && e.status < 500) saveSession(null); return null; }
+  }
+  async function sb(method, path, body, prefer){
+    const s = await validSession();
+    if(!s){ showLogin(); throw new Error("nicht angemeldet"); }
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {method, headers:{apikey:SUPABASE_KEY, Authorization:"Bearer " + s.access_token, "Content-Type":"application/json", ...(prefer ? {Prefer:prefer} : {})}, body: body === undefined ? undefined : JSON.stringify(body)});
+    if(res.status === 401){ saveSession(null); showLogin(); throw new Error("Sitzung abgelaufen"); }
+    if(!res.ok) throw new Error(`HTTP ${res.status}: ${(await res.text()).slice(0,160)}`);
+    const t = await res.text(); return t ? JSON.parse(t) : null;
+  }
+
+  // ---------- Einstellungen (bleiben im Browser gespeichert) ----------
+  const PREF_KEY = "wohnungen_prefs";
+  let P = {max:0, zi:0, sort:"beste", ansicht:"alle", wanne:false};
+  let gespeichert = false;
+  try{ const s = JSON.parse(localStorage.getItem(PREF_KEY)); if(s){ Object.assign(P, s); gespeichert = true; } }catch(e){}
+  const savePrefs = () => { try{ localStorage.setItem(PREF_KEY, JSON.stringify(P)); }catch(e){} };
+
+  // ---------- Wohnungen (Tabelle wohnungen) ----------
+  let W = [];
+  const isNeu = w => !w.bestand && w.aktiv && (Date.now() - new Date(w.erstmals_gesehen).getTime()) < NEU_MS;
+  const nurWanne = w => { const m = w.merkmale || {}; return m.dusche === false || (!m.dusche && m.wanne); };
+  const passt = w => (P.max ? (w.warmmiete == null || w.warmmiete <= P.max) : true) && (!P.zi || (w.zimmer || 0) >= P.zi)
+                     && (P.wanne || !nurWanne(w));
+
+  // ---------- Bewertung: persönliche Vorlieben kommen aus der geschützten Tabelle einstellungen (nicht aus diesem Code) ----------
+  let E = {};  // {titel, budget_warm, lagen:[[Teil des Stadtteilnamens, Punkte, Text]], punkte:{...}, quellen}
+  const pk = (k, d) => (E.punkte && E.punkte[k] != null) ? E.punkte[k] : d;
+  function bewerten(w){
+    const m = w.merkmale || {}, plus = [], minus = [];
+    let p = 0;
+    const lage = (E.lagen || []).find(([k]) => (w.stadtteil || "").toLowerCase().includes(k));
+    if(lage){ p += lage[1]; (lage[1] > 0 ? plus : minus).push(`${lage[2]} (${w.stadtteil})`); }
+    if(m.dusche){ p += .5; plus.push(m.wanne ? "Dusche + Wanne" : "Dusche"); }
+    else if(nurWanne(w)){ p -= 4; minus.push("nur Badewanne, keine Dusche angegeben"); }
+    else { p -= 1; minus.push("Dusche unklar"); }
+    if(m.ebk){ p += pk("ebk", 1); plus.push("Einbauküche"); } else if(pk("ebk", 1) >= 2) minus.push("keine Einbauküche angegeben");
+    if(m.balkon){ p += pk("balkon", 1); plus.push("Balkon"); } else if(pk("balkon", 1) >= 2) minus.push("kein Balkon angegeben");
+    if(m.stellplatz){ p += pk("stellplatz", 0); plus.push("Stellplatz/Parken erwähnt"); }
+    if(w.etage === 0){ p += pk("erdgeschoss", 0); if(pk("erdgeschoss", 0) < 0) minus.push("Erdgeschoss"); }
+    else if(w.etage != null){ plus.push(`${w.etage}. Etage`); if(w.etage >= 4 && !m.aufzug){ p -= .5; minus.push("ab 4. Etage ohne Aufzug"); } }
+    if(m.aufzug && (w.etage || 0) >= 3) plus.push("Aufzug");
+    const zi = Math.floor(w.zimmer || 0), zp = (pk("zimmer", {}) || {})[String(zi)] || 0;
+    p += zp; if(zp >= 2) plus.push(`${zi} Zimmer`); else if(zp < 0) minus.push(`nur ${zi} Zimmer`);
+    const budget = E.budget_warm || P.max;
+    if(w.warmmiete != null && budget){ p += Math.max(-2, Math.min(2, (budget - w.warmmiete) / 75)); if(w.warmmiete <= budget * .75) plus.push("günstig"); }
+    const note = Math.max(0, Math.min(10, (p + 4) / 2));
+    return {note, plus, minus};
+  }
+  const ANSICHTEN = [
+    ["alle", "Aktuell", w => w.aktiv && !w.ausgeblendet],
+    ["neu", "Neu", w => isNeu(w) && !w.ausgeblendet],
+    ["gemerkt", "★ Gemerkt", w => w.gemerkt],
+    ["ok", "OK", w => w.ok && !w.ausgeblendet],
+    ["aus", "Ausgeblendet", w => w.ausgeblendet],
+  ];
+  // ---------- Bildergalerie (wischen am Handy, Pfeile am PC, Tippen = groß) ----------
+  const bilderVon = w => { const b = ((w.merkmale || {}).bilder || []).filter(Boolean); return b.length ? b : (w.bild ? [w.bild] : []); };
+  function galerie(w){
+    const b = bilderVon(w);
+    if(!b.length) return `<div class="gal leer"><span class="muted">Kein Foto</span></div>`;
+    return `<div class="gal" data-id="${esc(w.id)}">
+      <div class="track">${b.map((u, i) => `<img src="${esc(u)}" alt="Foto ${i + 1} von ${b.length}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-i="${i}">`).join("")}</div>
+      ${b.length > 1 ? `<button type="button" class="nav prev" aria-label="Vorheriges Foto">‹</button><button type="button" class="nav next" aria-label="Nächstes Foto">›</button>
+      <span class="cnt num">1 / ${b.length}</span>` : ""}
+    </div>`;
+  }
+  // Ziel merken, damit schnelle Mehrfachklicks während des Scrollens mehrere Fotos weiterspringen
+  function blaettern(track, idx){
+    let ziel = null, t = 0;
+    return d => {
+      const n = track.children.length;
+      ziel = Math.max(0, Math.min(n - 1, (ziel ?? idx()) + d));
+      track.scrollTo({left: ziel * track.clientWidth, behavior: "smooth"});
+      clearTimeout(t); t = setTimeout(() => { ziel = null; }, 600);
+    };
+  }
+  function galerieAn(root){
+    root.querySelectorAll(".gal[data-id]").forEach(g => {
+      const track = g.querySelector(".track"), cnt = g.querySelector(".cnt"), n = track.children.length;
+      const idx = () => Math.round(track.scrollLeft / track.clientWidth);
+      const go = blaettern(track, idx);
+      if(cnt) track.addEventListener("scroll", () => { cnt.textContent = `${idx() + 1} / ${n}`; }, {passive: true});
+      const p = g.querySelector(".prev"), nx = g.querySelector(".next");
+      if(p) p.onclick = e => { e.stopPropagation(); go(-1); };
+      if(nx) nx.onclick = e => { e.stopPropagation(); go(1); };
+      track.addEventListener("click", e => { const img = e.target.closest("img"); if(img) zoom(W.find(x => x.id === g.dataset.id), +img.dataset.i); });
+    });
+  }
+  // Vollbild
+  const LB = document.createElement("div");
+  LB.className = "lb"; LB.hidden = true;
+  LB.innerHTML = `<div class="track"></div><button type="button" class="nav prev" aria-label="Vorheriges Foto">‹</button><button type="button" class="nav next" aria-label="Nächstes Foto">›</button>
+    <button type="button" class="zu" aria-label="Schließen">✕</button><span class="cnt num"></span>`;
+  document.body.appendChild(LB);
+  const lbTrack = LB.querySelector(".track"), lbCnt = LB.querySelector(".cnt");
+  const lbIdx = () => Math.round(lbTrack.scrollLeft / lbTrack.clientWidth);
+  const lbGo = blaettern(lbTrack, lbIdx);
+  function zoom(w, i){
+    if(!w) return;
+    const b = bilderVon(w);
+    lbTrack.innerHTML = b.map(u => `<img src="${esc(u)}" alt="" referrerpolicy="no-referrer">`).join("");
+    LB.hidden = false; document.body.style.overflow = "hidden";
+    requestAnimationFrame(() => { lbTrack.scrollLeft = i * lbTrack.clientWidth; lbCnt.textContent = `${i + 1} / ${b.length}`; });
+  }
+  function lbZu(){ LB.hidden = true; document.body.style.overflow = ""; lbTrack.innerHTML = ""; }
+  lbTrack.addEventListener("scroll", () => { lbCnt.textContent = `${lbIdx() + 1} / ${lbTrack.children.length}`; }, {passive: true});
+  LB.querySelector(".prev").onclick = () => lbGo(-1);
+  LB.querySelector(".next").onclick = () => lbGo(1);
+  LB.querySelector(".zu").onclick = lbZu;
+  document.addEventListener("keydown", e => { if(LB.hidden) return; if(e.key === "Escape") lbZu(); if(e.key === "ArrowRight") lbGo(1); if(e.key === "ArrowLeft") lbGo(-1); });
+
+  function card(w){
+    const neu = isNeu(w), b = w._b;
+    const farbe = b.note >= 7 ? "var(--good)" : b.note >= 4.5 ? "var(--warn)" : "var(--bad)";
+    const facts = [w.zimmer != null ? `${de(w.zimmer)} Zi.` : "", w.flaeche != null ? `${de(w.flaeche)} m²` : "", w.stadtteil || ""].filter(Boolean);
+    return `<article class="card ${neu ? "neu" : ""} ${w.aktiv ? "" : "weg"}">
+      ${galerie(w)}
+      ${neu ? `<span class="badge">NEU · ${esc(ago(w.erstmals_gesehen))}</span>` : !w.aktiv ? `<span class="badge weg">vergeben</span>` : ""}
+      ${w.gemerkt ? `<span class="badge fav">★ Favorit</span>` : w.ok ? `<span class="badge ok">OK</span>` : ""}
+      <div class="body">
+        <div class="price"><b class="num">${eur(w.warmmiete)}</b><span class="muted">warm${w.kaltmiete != null ? ` · ${eur(w.kaltmiete)} kalt` : ""}</span>
+          <span class="note" style="background:${farbe}" title="Bewertung nach deinen Vorlieben">${b.note.toLocaleString("de-DE", {maximumFractionDigits:1, minimumFractionDigits:1})}</span></div>
+        <div class="facts">${facts.map(f => `<span>${esc(f)}</span>`).join("")}</div>
+        <div class="t">${esc(w.adresse || w.titel || "Wohnung")}</div>
+        ${w.titel && w.adresse ? `<div class="meta">${esc(w.titel)}</div>` : ""}
+        <ul class="pm">${b.plus.map(x => `<li class="p">${esc(x)}</li>`).join("")}${b.minus.map(x => `<li class="m">${esc(x)}</li>`).join("")}</ul>
+        <div class="meta">${esc(w.quelle)}${w.verfuegbar ? ` · frei ab ${esc(w.verfuegbar)}` : ""}${w.kaution != null ? ` · Kaution/Anteile ${eur(w.kaution)}` : ""}</div>
+        <div class="acts">
+          <a class="btn primary" href="${esc(w.url)}" target="_blank" rel="noopener">Ansehen</a>
+          <button type="button" class="btn icon" data-id="${esc(w.id)}" data-a="gemerkt" aria-pressed="${!!w.gemerkt}" title="Favorit" aria-label="Favorit">★</button>
+          <button type="button" class="btn icon okb" data-id="${esc(w.id)}" data-a="ok" aria-pressed="${!!w.ok}" title="Okay, nichts Besonderes" aria-label="Okay">OK</button>
+          <button type="button" class="btn icon" data-id="${esc(w.id)}" data-a="ausgeblendet" aria-pressed="${!!w.ausgeblendet}" title="${w.ausgeblendet ? "Wieder einblenden" : "Ausblenden"}" aria-label="Ausblenden">${w.ausgeblendet ? "↺" : "✕"}</button>
+        </div>
+      </div>
+    </article>`;
+  }
+  function render(){
+    W.forEach(w => w._b = bewerten(w));
+    const gefiltert = W.filter(passt);
+    $("#ansicht").innerHTML = ANSICHTEN.map(([k, label, f]) =>
+      `<button type="button" class="chip" data-v="${k}" aria-pressed="${P.ansicht === k}">${label} <span class="num muted">${gefiltert.filter(f).length}</span></button>`).join("");
+    $("#ansicht").querySelectorAll(".chip").forEach(b => b.onclick = () => { P.ansicht = b.dataset.v; savePrefs(); render(); });
+    const f = (ANSICHTEN.find(a => a[0] === P.ansicht) || ANSICHTEN[0])[2];
+    const sortFn = {beste: (a, b) => b._b.note - a._b.note,
+                    neu:(a, b) => new Date(b.erstmals_gesehen) - new Date(a.erstmals_gesehen) || (a.warmmiete || 1e9) - (b.warmmiete || 1e9),
+                    preis: (a, b) => (a.warmmiete || 1e9) - (b.warmmiete || 1e9),
+                    qm: (a, b) => (b.flaeche || 0) - (a.flaeche || 0)}[P.sort] || (() => 0);
+    const list = gefiltert.filter(f).sort(sortFn);
+    $("#grid").innerHTML = list.length ? list.map(card).join("") : `<div class="muted">Keine passenden Wohnungen${P.ansicht === "neu" ? " neu dazugekommen" : ""}.</div>`;
+    galerieAn($("#grid"));
+    $("#grid").querySelectorAll("button[data-a]").forEach(b => b.onclick = async () => {
+      const w = W.find(x => x.id === b.dataset.id), feld = b.dataset.a, wert = !w[feld];
+      b.disabled = true;
+      try{
+        if(feld === "ok"){
+          if(wert && w.gemerkt){ await sb("PATCH", `wohnungen?id=eq.${encodeURIComponent(w.id)}`, {gemerkt:false}, "return=minimal"); w.gemerkt = false; }
+          await okSpeichern(w.id, wert);
+        } else {
+          await sb("PATCH", `wohnungen?id=eq.${encodeURIComponent(w.id)}`, {[feld]: wert}, "return=minimal");
+          w[feld] = wert;
+          if(feld === "gemerkt" && wert && w.ok) await okSpeichern(w.id, false);  // Favorit und OK schließen sich aus
+        }
+        render();
+      }
+      catch(e){ b.disabled = false; alert("Konnte nicht speichern: " + e.message); }
+    });
+  }
+  // "OK"-Markierungen: Liste von IDs in der geschützten Tabelle einstellungen (schluessel wohnungen_ok)
+  let OK = new Set();
+  async function okSpeichern(id, an){
+    const neu = new Set(OK); an ? neu.add(id) : neu.delete(id);
+    await sb("POST", "einstellungen?on_conflict=schluessel", [{schluessel:"wohnungen_ok", wert:[...neu], geaendert:new Date().toISOString()}], "resolution=merge-duplicates,return=minimal");
+    OK = neu; W.forEach(w => w.ok = OK.has(w.id));
+  }
+  async function load(){
+    try{
+      const [rows, laeufe, einst] = await Promise.all([
+        sb("GET", "wohnungen?select=*&or=(aktiv.eq.true,gemerkt.eq.true)&order=erstmals_gesehen.desc&limit=1000"),
+        sb("GET", "wohnungen_laeufe?select=zeit,angebote,neu,fehler&order=zeit.desc&limit=1").catch(() => []),
+        sb("GET", "einstellungen?select=schluessel,wert&schluessel=in.(wohnungen,wohnungen_ok)").catch(() => []),
+      ]);
+      const ein = k => ((einst || []).find(r => r.schluessel === k) || {}).wert;
+      E = ein("wohnungen") || {};
+      OK = new Set(ein("wohnungen_ok") || []);
+      W = (rows || []).map(w => ({...w, ok: OK.has(w.id)}));
+      $("#ort").textContent = E.titel || "";
+      $("#quellen").textContent = E.quellen || "Webseiten großer Vermieter";
+      if(!gespeichert && E.budget_warm){ P.max = E.budget_warm; $("#max").value = P.max; }
+      const l = laeufe && laeufe[0];
+      const alt = l && (Date.now() - new Date(l.zeit).getTime()) > 3 * 3600e3;
+      $("#status").className = "status" + (alt ? " alt" : "");
+      $("#status").textContent = l ? `Zuletzt geprüft ${ago(l.zeit)} · ${l.angebote} Angebote insgesamt${l.fehler ? " · ⚠ " + l.fehler.slice(0, 120) : ""}${alt ? " · PC aus? Läuft nur, wenn der PC an ist." : ""}` : "Noch kein Lauf gemeldet.";
+      render();
+    }catch(e){ $("#grid").innerHTML = `<div class="err">Wohnungen konnten nicht geladen werden (${esc(e.message)}).</div>`; }
+  }
+  $("#max").value = P.max || ""; $("#zi").value = String(P.zi); $("#sort").value = P.sort;
+  $("#max").addEventListener("input", () => { P.max = Number($("#max").value) || 0; savePrefs(); render(); });
+  $("#zi").addEventListener("change", () => { P.zi = Number($("#zi").value); savePrefs(); render(); });
+  $("#wanne").checked = !!P.wanne;
+  $("#wanne").addEventListener("change", () => { P.wanne = $("#wanne").checked; savePrefs(); render(); });
+  $("#sort").addEventListener("change", () => { P.sort = $("#sort").value; savePrefs(); render(); });
+
+  // ---------- Farbschema (wie im Cockpit) ----------
+  const THEMES = ["system","light","dark"], THEME_LABEL = {system:"◐ Auto", light:"☀ Hell", dark:"☾ Dunkel"};
+  function storedTheme(){ try{ return localStorage.getItem("cockpit_theme") || "system"; }catch(e){ return "system"; } }
+  function applyTheme(t){
+    if(t === "system") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
+    try{ t === "system" ? localStorage.removeItem("cockpit_theme") : localStorage.setItem("cockpit_theme", t); }catch(e){}
+    $("#theme-btn").textContent = THEME_LABEL[t];
+    document.querySelector('meta[name="theme-color"]').setAttribute("content", getComputedStyle(document.body).backgroundColor);
+  }
+  $("#theme-btn").onclick = () => applyTheme(THEMES[(THEMES.indexOf(storedTheme()) + 1) % THEMES.length]);
+  applyTheme(storedTheme());
+
+  // ---------- Ansichten / Login ----------
+  const loginEl = $("#login"), appEl = $("#app");
+  function showLogin(){ appEl.hidden = true; loginEl.hidden = false; $("#login-email").focus(); }
+  function showApp(){ loginEl.hidden = true; appEl.hidden = false; load(); }
+  $("#login-form").addEventListener("submit", async e => {
+    e.preventDefault();
+    const btn = $("#login-btn"), err = $("#login-err");
+    btn.disabled = true; err.hidden = true;
+    try{ await authRequest("password", {email:$("#login-email").value.trim(), password:$("#login-pass").value}); $("#login-pass").value = ""; showApp(); }
+    catch(ex){ err.textContent = ex.status === 400 ? "E-Mail oder Passwort falsch." : "Anmeldung fehlgeschlagen: " + ex.message; err.hidden = false; }
+    finally{ btn.disabled = false; }
+  });
+  document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible" && !appEl.hidden) load(); });
+  validSession().then(s => s ? showApp() : showLogin());
+})();
+</script>
+</body>
+</html>

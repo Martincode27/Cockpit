@@ -1,0 +1,1885 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Cockpit</title>
+<meta name="theme-color" content="#f4f5f7">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cockpit">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>try{var t=localStorage.getItem("cockpit_theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#f4f5f7; --panel:#ffffff; --panel-2:#f8f9fb; --line:#e3e5ea; --line-2:#eceef2;
+  --ink:#14161b; --ink-2:#4a4f5c; --ink-3:#7c8190;
+  --brand:#c2272d; --brand-soft:#fbe9ea;
+  --good:#0f8a4f; --good-soft:#e3f4ea; --bad:#d23b3b; --bad-soft:#fbe7e7; --warn:#b77700; --warn-soft:#fbf1dc;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#7d6fe0;
+  --grid:#eceef2;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0f1115; --panel:#171a20; --panel-2:#1c2027; --line:#2a2f38; --line-2:#232730;
+    --ink:#f1f2f5; --ink-2:#b4b8c3; --ink-3:#848a98;
+    --brand:#ef5a5f; --brand-soft:#3a1c1e;
+    --good:#3cc47e; --good-soft:#15301f; --bad:#f0625f; --bad-soft:#3a1c1c; --warn:#e2a63a; --warn-soft:#352a14;
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#9085e9; --grid:#232730;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f1115; --panel:#171a20; --panel-2:#1c2027; --line:#2a2f38; --line-2:#232730;
+  --ink:#f1f2f5; --ink-2:#b4b8c3; --ink-3:#848a98;
+  --brand:#ef5a5f; --brand-soft:#3a1c1e;
+  --good:#3cc47e; --good-soft:#15301f; --bad:#f0625f; --bad-soft:#3a1c1c; --warn:#e2a63a; --warn-soft:#352a14;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#9085e9; --grid:#232730;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.45}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:16px;padding-block:20px 48px;display:grid;gap:20px}
+.wrap > *,.board > *,.list > li{min-width:0}
+.link{white-space:nowrap}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:4px}
+
+/* top */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:-.01em}
+.logo i{width:12px;height:12px;border-radius:3px;background:var(--brand);display:block;transform:rotate(45deg)}
+.logo small{font-weight:500;font-size:13px;color:var(--ink-3);letter-spacing:0}
+.sample{font-size:12px;color:var(--warn);background:var(--warn-soft);padding:3px 9px;border-radius:999px;font-weight:600}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.link{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--line);background:var(--panel);border-radius:8px;text-decoration:none;font-weight:500;font-size:13px}
+.link:hover{border-color:var(--ink-3)}
+.link .dot{width:7px;height:7px;border-radius:50%;background:var(--good)}
+.link.soon{color:var(--ink-3);border-style:dashed}
+.link.soon .dot{background:var(--ink-3)}
+
+/* summary strip */
+.strip{display:grid;grid-template-columns:repeat(var(--c,4),minmax(0,1fr));background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.strip>div{padding:14px 18px;border-left:1px solid var(--line-2)}
+.strip>div:first-child{border-left:0}
+.lbl{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);font-weight:600}
+.big{font-size:24px;font-weight:600;margin-top:4px;letter-spacing:-.01em}
+.sub{font-size:12.5px;color:var(--ink-2);margin-top:2px}
+.pos{color:var(--good)} .neg{color:var(--bad)}
+
+/* sections */
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.sec-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line-2)}
+.sec-h h2{margin:0;font-size:15px;font-weight:650;display:flex;align-items:center;gap:10px}
+.sec-h h2 .tag{font-size:11.5px;font-weight:500;color:var(--ink-3)}
+.sec-h h2{margin-right:auto}
+.sec > .sec-h{flex-wrap:nowrap}
+.sec > .sec-h h2{min-width:0;flex-wrap:wrap;row-gap:2px}
+.sec-act,.ctl{flex:none}
+.list li > a{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none}
+.list li > a:hover{text-decoration:underline}
+.sec-b{padding:16px 18px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:12.5px;padding:5px 11px;background:transparent;border:0;color:var(--ink-2);cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:600}
+
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.run{color:var(--good);background:var(--good-soft)}
+.pill.stop{color:var(--bad);background:var(--bad-soft)}
+.pill.pause{color:var(--warn);background:var(--warn-soft)}
+
+/* table */
+.tbl-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:760px}
+th,td{text-align:right;padding:10px 12px;border-bottom:1px solid var(--line-2);white-space:nowrap}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);font-weight:600}
+th:first-child,td:first-child{text-align:left;padding-left:18px}
+th:last-child,td:last-child{padding-right:18px}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--panel-2)}
+tbody tr[aria-selected="true"]{background:var(--panel-2)}
+tbody tr:last-child td{border-bottom:0}
+.bot-name{font-weight:600;display:flex;align-items:center;gap:9px}
+.sw{width:10px;height:10px;border-radius:3px;flex:none}
+.bot-meta{font-size:12px;color:var(--ink-3);font-weight:400}
+
+/* chart */
+.chart-grid{display:grid;grid-template-columns:1fr 260px;gap:0;border-top:1px solid var(--line-2)}
+.chart-box{padding:14px 18px 10px;position:relative;min-width:0}
+.chart-box svg{display:block;width:100%;height:240px;overflow:visible}
+.chart-box svg#cop-eq{height:340px}
+.side{border-left:1px solid var(--line-2);padding:14px 18px;display:grid;gap:12px;align-content:start}
+.kv{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.kv span:first-child{color:var(--ink-2)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--ink-2);margin-bottom:6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 6px 20px rgb(0 0 0 / .12);min-width:150px}
+.tip b{display:block;font-size:11.5px;color:var(--ink-3);font-weight:600;margin-bottom:4px}
+.tip div{display:flex;justify-content:space-between;gap:12px}
+
+/* two-col */
+.two{display:grid;grid-template-columns:1.4fr 1fr;gap:20px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 18px;margin-bottom:14px}
+.kpis .big{font-size:19px}
+.bars svg{display:block;width:100%;height:150px;overflow:visible}
+.list{list-style:none;margin:0;padding:0;display:grid}
+.list li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line-2);font-size:13px}
+.list li:last-child{border-bottom:0}
+.list .when{color:var(--ink-3);font-size:12px;white-space:nowrap}
+.new{font-size:10.5px;font-weight:700;color:var(--brand);background:var(--brand-soft);padding:1px 6px;border-radius:4px;margin-left:6px;text-transform:uppercase;letter-spacing:.04em}
+.empty{border:1px dashed var(--line);border-radius:10px;padding:18px;color:var(--ink-2);font-size:13px;display:grid;gap:6px}
+.empty strong{color:var(--ink)}
+.foot{font-size:12px;color:var(--ink-3);text-align:center}
+.muted{color:var(--ink-3)}
+.err{color:var(--bad);font-size:13px}
+button.link{font:inherit;font-size:13px;font-weight:500;color:inherit;cursor:pointer}
+
+/* status line (2) */
+.status{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:12.5px;font-weight:500;color:var(--ink-2);white-space:nowrap}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--ink-3);flex:none}
+.chip.ok i{background:var(--good);box-shadow:0 0 0 3px var(--good-soft)}
+.chip.warn i{background:var(--warn);box-shadow:0 0 0 3px var(--warn-soft)}
+.chip.bad i{background:var(--bad);box-shadow:0 0 0 3px var(--bad-soft)}
+.chip.plain{background:transparent;border-color:transparent;color:var(--ink-3);padding-inline:4px}
+.status .spacer{flex:1}
+.link.sm{padding:5px 11px;font-size:12.5px}
+.link[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* sparklines (3) */
+.spark{display:block;width:100%;height:30px;margin-top:10px;overflow:visible}
+
+/* Bereiche Start / Trading / YouTube (2026-10-03) */
+.views{display:inline-flex;border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden;justify-self:start}
+.views button{font:inherit;font-size:14px;font-weight:600;padding:8px 18px;background:transparent;border:0;color:var(--ink-2);cursor:pointer}
+.views button+button{border-left:1px solid var(--line)}
+.views button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+#app[data-cur="start"] [data-view]:not([data-view="start"]),
+#app[data-cur="trading"] [data-view]:not([data-view="trading"]),
+#app[data-cur="youtube"] [data-view]:not([data-view="youtube"]),
+#app[data-cur="rezepte"] [data-view]:not([data-view="rezepte"]),
+#app[data-cur="sport"] [data-view]:not([data-view="sport"]){display:none!important}
+.strip [data-go]{cursor:pointer}
+.strip [data-go]:hover .lbl{color:var(--ink)}
+
+/* board + card controls (7) */
+.board{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px;grid-auto-flow:row dense}
+.w12{grid-column:span 12}.w8{grid-column:span 8}.w7{grid-column:span 7}.w6{grid-column:span 6}.w5{grid-column:span 5}.w4{grid-column:span 4}
+.yt-grid{display:grid;gap:0}
+.yt-row{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:22px;padding:18px 0;border-top:1px solid var(--line-2)}
+.yt-row:first-child{border-top:0;padding-top:4px}
+.yt-info{display:grid;gap:10px;align-content:start}
+.yt-info .yt-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:650;font-size:14px}
+.yt-info .kpis{margin-bottom:0}
+.yt-vids{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-content:start}
+.yt-vid{display:grid;gap:6px;text-decoration:none;color:inherit;min-width:0}
+.yt-vid img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:var(--panel-2);border:1px solid var(--line-2)}
+.yt-vid .vt{font-size:13px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.yt-vid .vm{font-size:11.5px;color:var(--ink-3)}
+.yt-vid:hover .vt{text-decoration:underline}
+.yt-ch{padding:0 18px;display:grid;gap:10px;align-content:start}
+.yt-ch+.yt-ch{border-left:1px solid var(--line-2)}
+.yt-ch:first-child{padding-left:0}.yt-ch:last-child{padding-right:0}
+.yt-ch .yt-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:650;font-size:14px}
+.yt-ch .kpis{margin-bottom:0}
+.ctl{display:inline-flex;gap:4px}
+.icon-btn{font:inherit;width:28px;height:28px;display:inline-grid;place-items:center;border:1px solid var(--line);background:var(--panel);color:var(--ink-2);border-radius:7px;cursor:pointer;font-size:12px;line-height:1;padding:0}
+.icon-btn:hover{border-color:var(--ink-3);color:var(--ink)}
+.icon-btn:disabled{opacity:.35;cursor:default}
+.icon-btn.move{display:none}
+.editing .icon-btn.move{display:inline-grid}
+.editing .sec{outline:2px dashed var(--line);outline-offset:3px}
+.icon-btn.fold{transition:transform .15s}
+.sec.collapsed > :not(.sec-h){display:none}
+.sec.collapsed .sec-h{border-bottom:0}
+.sec.collapsed{align-self:start}
+.sec.collapsed .icon-btn.fold{transform:rotate(-90deg)}
+
+/* Prop-Firm-Ampel (9) */
+.meter{display:grid;gap:5px}
+.meter .row{display:flex;justify-content:space-between;gap:8px;font-size:12.5px}
+.meter .row span:first-child{color:var(--ink-2)}
+.meter .bar{height:8px;border-radius:999px;background:var(--line-2);overflow:hidden}
+.meter .bar i{display:block;height:100%;border-radius:999px;background:var(--good);min-width:2px}
+.meter.warn .bar i{background:var(--warn)} .meter.bad .bar i{background:var(--bad)}
+.meter .hint{font-size:11.5px;color:var(--ink-3)}
+/* Trading-Erweiterung: Ertrag je Bein, Demo-Gates, Betrieb */
+.legrow{display:grid;grid-template-columns:minmax(90px,1.5fr) 3fr minmax(70px,auto);gap:10px;align-items:center;padding:4px 0;font-size:12.5px}
+.legrow .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-2)}
+.legrow .trk{position:relative;height:12px;background:var(--line-2);border-radius:5px}
+.legrow .trk::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line)}
+.legrow .trk i{position:absolute;top:2px;bottom:2px;border-radius:4px}
+.legrow .v{text-align:right;white-space:nowrap}
+.gate{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line-2);font-size:13px}
+.gate:last-child{border-bottom:0}
+.gate .ok{color:var(--good);font-weight:700}.gate .no{color:var(--ink-3)}
+.gate .hint{grid-column:2/4;font-size:11.5px;color:var(--ink-3);margin-top:-2px}
+.hlth{display:grid;gap:4px;font-size:12.5px}
+/* Signal-Kopierer + Wochenrückblick (2026-10-30) */
+.cop-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpis .sub{font-size:12px;color:var(--ink-3)}
+.cop-k{display:grid;gap:4px;padding:8px 0;border-bottom:1px solid var(--line-2)}
+.cop-k:last-child{border-bottom:0}
+.cop-k .kv b{font-weight:650}
+.cop-k .m{font-size:12px;color:var(--ink-3)}
+.cop-two{display:grid;grid-template-columns:1fr 1fr;gap:24px;border-top:1px solid var(--line-2)}
+.wk-charts{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:18px}
+.wk-charts svg{display:block;width:100%;height:170px;overflow:visible}
+.wk-charts .legend{margin:4px 0 2px}
+.seg button:disabled{opacity:.35;cursor:default}
+.wk-m{display:none}
+/* Trading-Unterbereiche (2026-11-04) */
+.subnav{justify-self:start;background:var(--panel);max-width:100%;overflow-x:auto}
+.subnav button{white-space:nowrap;padding:7px 14px;font-size:13px}
+#app[data-sub="kop"] .sec[data-sub]:not([data-sub~="kop"]),
+#app[data-sub="week"] .sec[data-sub]:not([data-sub~="week"]),
+#app[data-sub="bots"] .sec[data-sub]:not([data-sub~="bots"]),
+#app[data-sub="own"] .sec[data-sub]:not([data-sub~="own"]){display:none!important}
+.strip [data-sub-go]{cursor:pointer}
+.strip [data-sub-go]:hover .lbl{color:var(--ink)}
+#wk-table tr.tot td{font-weight:650;border-top:1px solid var(--line)}
+#wk-table th,#wk-table td{padding:10px 8px}
+#wk-table td.sub1{padding-left:26px;color:var(--ink-2)}
+@media (max-width:900px){ .cop-two,.wk-charts{grid-template-columns:1fr} }
+@media (max-width:640px){
+  .cop-kpis{grid-template-columns:1fr 1fr}
+  #wk-table{min-width:0} #wk-table thead{display:none}
+  #wk-rows tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;padding:12px 0;border-bottom:1px solid var(--line-2)}
+  #wk-rows td{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0;border:0;font-size:13px;white-space:nowrap}
+  #wk-rows td::before{content:attr(data-label);color:var(--ink-3);font-size:12px}
+  #wk-rows td:first-child{grid-column:1/-1;display:block;text-align:left} #wk-rows td:first-child::before{content:none}
+  #wk-rows td:nth-child(2),#wk-rows td:nth-child(3),#wk-rows td:nth-child(4),#wk-rows td:nth-child(7),#wk-rows td:nth-child(8),#wk-rows td:nth-child(9){display:none}
+  #wk-rows td.wk-m{display:block;grid-column:1/-1;white-space:normal;text-align:left;font-size:12px;color:var(--ink-3)}
+  #wk-table tr.tot td{border-top:0}
+  #wk-table td.sub1{padding-left:0}
+}
+
+
+/* Pipeline-Status (10) */
+.pipe{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;margin-bottom:14px;border-radius:10px;background:var(--panel-2);border:1px solid var(--line-2);font-size:13px}
+.pipe i{width:9px;height:9px;border-radius:50%;background:var(--ink-3);flex:none;margin-top:5px}
+.pipe.ok i{background:var(--good);box-shadow:0 0 0 3px var(--good-soft)} .pipe.warn i{background:var(--warn);box-shadow:0 0 0 3px var(--warn-soft)} .pipe.bad i{background:var(--bad);box-shadow:0 0 0 3px var(--bad-soft)}
+.pipe b{font-weight:650} .pipe .sub2{color:var(--ink-2);font-size:12.5px;margin-top:2px}
+
+/* E-Mail-Kachel */
+.mail-list{list-style:none;margin:0;padding:0;display:grid}
+.mail-list li{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--line-2);min-width:0}
+.mail-list li:last-child{border-bottom:0}
+.mail-list input{margin-top:3px;width:16px;height:16px;accent-color:var(--good)}
+.mail-list .m1{display:flex;justify-content:space-between;gap:10px;font-size:13px;min-width:0}
+.mail-list .m1 b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mail-list .m2{grid-column:2;font-size:12.5px;color:var(--ink-2)}
+.mail-list a{text-decoration:none} .mail-list a:hover{text-decoration:underline}
+.rec-pick{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;align-items:center;background:var(--panel-2);border:1px solid var(--line-2);border-radius:12px;padding:12px;margin:4px 0 6px}
+.rec-pick img,.rec-card .ph{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:9px;background:var(--line-2);display:grid;place-items:center;font-size:34px}
+.rec-pick h3{margin:2px 0 4px;font-size:17px}
+.rec-pick .meta{font-size:12.5px;color:var(--ink-2);display:flex;gap:10px;flex-wrap:wrap}
+.rec-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.rec-card{display:grid;gap:5px;text-decoration:none;color:inherit;min-width:0}
+.rec-card img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:9px;background:var(--line-2)}
+.rec-card .t{font-size:13px;font-weight:600;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec-card .m{font-size:11.5px;color:var(--ink-3)}
+.rec-cats{display:flex;gap:6px;flex-wrap:wrap}
+.rec-cats span{font-size:12px;padding:3px 10px;border-radius:999px;background:var(--panel-2);border:1px solid var(--line-2)}
+@media (max-width:640px){ .rec-pick{grid-template-columns:110px minmax(0,1fr)} .rec-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+.todo-add{display:grid;grid-template-columns:minmax(0,1fr) 140px auto;gap:8px}
+.todo-add input{font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel-2);color:var(--ink);min-width:0}
+.todo-quick{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}
+.todo-quick button{font:inherit;font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink-2);cursor:pointer}
+.todo-quick button[aria-pressed="true"]{border-color:var(--ink);color:var(--ink)}
+.todo-grp{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);font-weight:650;margin:12px 0 2px}
+.todo-grp.late{color:var(--bad)}
+.todo-ul{list-style:none;margin:0;padding:0;display:grid}
+.todo-ul li{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line-2)}
+.todo-ul li:last-child{border-bottom:0}
+.todo-ul input[type=checkbox]{width:17px;height:17px;accent-color:var(--good);cursor:pointer;margin:0}
+.todo-ul .tt{font-size:13.5px;min-width:0;overflow-wrap:anywhere}
+.todo-ul .td{font-size:11.5px;color:var(--ink-3);white-space:nowrap}
+.todo-ul .td.late{color:var(--bad);font-weight:600}
+.todo-ul .x{background:none;border:0;color:var(--ink-3);cursor:pointer;font-size:14px;padding:2px 4px;opacity:.55}
+.todo-ul .x:hover{opacity:1;color:var(--bad)}
+.todo-ul.done .tt{text-decoration:line-through;color:var(--ink-3)}
+details.todo-done{margin-top:10px}
+details.todo-done summary{cursor:pointer;font-size:12.5px;color:var(--ink-3);font-weight:600}
+@media (max-width:640px){ .todo-add{grid-template-columns:minmax(0,1fr) auto} .todo-add #todo-faellig{grid-column:1/-1;grid-row:2} }
+.sp-week{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;align-items:center}
+.sp-week .big{font-size:34px}
+.sp-bar{height:12px;border-radius:99px;background:var(--line-2);overflow:hidden}
+.sp-bar i{display:block;height:100%;border-radius:99px;background:var(--warn)}
+.sp-bar.ok i{background:var(--good)}
+.sp-dots{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.sp-dots span{width:34px;text-align:center;font-size:11.5px;padding:4px 0;border-radius:7px;border:1px solid var(--line-2);color:var(--ink-3)}
+.sp-dots span.on{background:var(--good-soft);border-color:var(--good);color:var(--good);font-weight:650}
+.sp-dots span.today{outline:2px solid var(--ink-3);outline-offset:1px}
+.sp-weeks{display:grid;gap:6px}
+.sp-wk{display:grid;grid-template-columns:150px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:13px}
+.sp-wk .sp-bar{height:8px}
+.sp-wk .r{text-align:right}
+.sp-days{list-style:none;margin:0;padding:0;display:grid}
+.sp-days li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line-2);font-size:13.5px}
+.sp-days li:last-child{border-bottom:0}
+.sp-days .d{color:var(--ink-3);font-size:12.5px}
+.sp-days li.sp-kw{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px 0 6px;border-bottom:2px solid var(--line-2);font-weight:650;font-size:13.5px}
+.sp-days li.sp-kw .muted{font-weight:500;font-size:12.5px}
+.sp-b+.sp-b{margin-top:10px}
+.sp-t{font-weight:650}
+.sp-i{font-weight:500;color:var(--good);margin-left:4px}
+.sp-b ul{margin:3px 0 0;padding-left:16px;color:var(--ink-2);font-size:13px}
+.sp-b ul li{display:list-item;padding:1px 0;border:0}
+.sp-n{color:var(--ink-3);font-size:12.5px;font-style:italic;margin-top:3px}
+@media (max-width:640px){ .sp-wk{grid-template-columns:110px minmax(0,1fr) 46px} .sp-days li{grid-template-columns:minmax(0,1fr)} }
+.proj-list{list-style:none;margin:0;padding:0;display:grid}
+.proj-list li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line-2)}
+.proj-list li:last-child{border-bottom:0}
+.proj-list .pd{width:8px;height:8px;border-radius:50%;background:var(--ink-3)}
+.proj-list .pd.aktiv{background:var(--good)} .proj-list .pd.pausiert{background:var(--warn)}
+.proj-list .pn{font-weight:600;font-size:13.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.proj-list .pz{grid-column:2;font-size:12.5px;color:var(--ink-2)}
+.proj-list .ps{grid-column:2;font-size:12px;color:var(--ink-3);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.news-list{list-style:none;margin:0;padding:0;display:grid}
+.news-list li{padding:9px 0;border-bottom:1px solid var(--line-2);min-width:0}
+.news-list li:last-child{border-bottom:0}
+.news-list .n1{display:flex;gap:8px;align-items:baseline;font-size:13px;min-width:0}
+.news-list .n1 a{font-weight:600;text-decoration:none;min-width:0} .news-list .n1 a:hover{text-decoration:underline}
+.news-list .n2{font-size:12.5px;color:var(--ink-2);margin-top:2px}
+
+/* login */
+.login{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding-inline:16px;padding-block:48px}
+.login form{width:100%;max-width:360px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px;display:grid;gap:14px}
+.login .logo{margin-bottom:4px}
+.login label{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--ink-2)}
+.login input{font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel-2);color:var(--ink)}
+.login input:focus{outline:2px solid var(--brand);outline-offset:1px}
+.login button[type=submit]{font:inherit;font-weight:600;font-size:15px;padding:11px;border:0;border-radius:8px;background:var(--ink);color:var(--bg);cursor:pointer}
+.login button[type=submit]:disabled{opacity:.6;cursor:wait}
+
+@media (max-width:900px){
+  .yt-row{grid-template-columns:minmax(0,1fr);gap:14px}
+  .two,.three{grid-template-columns:1fr}
+  .w8,.w7,.w6,.w5,.w4{grid-column:span 12}
+  .chart-grid{grid-template-columns:1fr}
+  .side{border-left:0;border-top:1px solid var(--line-2);grid-template-columns:1fr 1fr}
+}
+@media (max-width:640px){
+  .views{position:fixed;left:0;right:0;bottom:0;width:100%;z-index:30;border-radius:0;border-width:1px 0 0;display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -6px 18px rgb(0 0 0 / .08)}
+  .views button{padding:13px 2px;font-size:13px}
+  .wrap{padding-bottom:84px}
+  .strip{grid-template-columns:1fr 1fr}
+  .strip>div:nth-child(3),.strip>div:nth-child(5){border-left:0}
+  .strip>div:nth-child(n+3){border-top:1px solid var(--line-2)}
+  .strip>div:nth-child(3):last-child{grid-column:1/-1}
+  .big{font-size:20px}
+  .kpis{grid-template-columns:1fr 1fr}
+  .logo small{display:none}
+  .side{grid-template-columns:1fr}
+  /* Bot-Tabelle als Karten (4) */
+  .tbl-wrap{overflow:visible}
+  #bots-table{min-width:0}
+  #bots-table thead{display:none}
+  #bots tr{display:grid;grid-template-columns:1fr 1fr;gap:7px 16px;padding:14px 16px;border-bottom:1px solid var(--line-2)}
+  #bots tr:last-child{border-bottom:0}
+  #bots td{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0;border:0;font-size:13px;white-space:nowrap}
+  #bots td::before{content:attr(data-label);color:var(--ink-3);font-family:var(--sans);font-size:12px}
+  #bots td:first-child,#bots td:nth-child(2){grid-column:1/-1;padding:0}
+  #bots td:first-child::before,#bots td:nth-child(2)::before,#bots td[colspan]::before{content:none}
+  .status .spacer{display:none}
+  .yt-row{grid-template-columns:minmax(0,1fr);gap:14px}
+  .yt-vids{grid-template-columns:minmax(0,1fr)}
+  .yt-vid{grid-template-columns:120px minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:10px}
+  .yt-vid img{grid-row:1/3}
+  /* Kopfleiste + Statuszeile als je eine wischbare Zeile */
+  .top{gap:10px}
+  .links,.status{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px;padding-block:2px;width:calc(100% + 32px)}
+  .links::-webkit-scrollbar,.status::-webkit-scrollbar{display:none}
+  .links .link{padding:6px 10px;font-size:12.5px;white-space:nowrap;flex:none}
+  .status .chip,.status .link{flex:none}
+}
+</style>
+</head>
+<body>
+
+<div class="login" id="login" hidden>
+  <form id="login-form" autocomplete="on">
+    <div class="logo"><i></i>Cockpit</div>
+    <label for="login-email">E-Mail
+      <input id="login-email" type="email" autocomplete="username" required>
+    </label>
+    <label for="login-pass">Passwort
+      <input id="login-pass" type="password" autocomplete="current-password" required>
+    </label>
+    <div class="err" id="login-err" role="alert" hidden></div>
+    <button type="submit" id="login-btn">Anmelden</button>
+  </form>
+</div>
+
+<div class="wrap" id="app" hidden>
+  <header class="top">
+    <div class="logo"><i></i>Cockpit <small id="today"></small></div>
+    <nav class="links" aria-label="Meine Seiten">
+      <a class="link" href="https://martincode27.github.io/Rezepte/"><span class="dot"></span>Rezeptbuch</a>
+      <a class="link" href="bot.html"><span class="dot" style="background:var(--brand)"></span>Bot-Cockpit</a>
+      <a class="link" href="welt.html#vom=pc" id="welt-link"><span class="dot" style="background:#ffcf86"></span>Welt</a>
+      <a class="link" href="finanzen.html"><span class="dot" style="background:#06b6d4"></span>Finanzen</a>
+      <a class="link" href="journal.html"><span class="dot"></span>Trading-Journal</a>
+      <a class="link" href="projekte.html"><span class="dot" style="background:#2563eb"></span>Projekte</a>
+      <a class="link" href="arbeit.html"><span class="dot" style="background:#8b5cf6"></span>Arbeit</a>
+      <a class="link" href="wohnungen.html"><span class="dot" style="background:#0f8a4f"></span>Wohnungen</a>
+      <a class="link" href="https://studio.youtube.com" target="_blank" rel="noopener"><span class="dot"></span>YouTube Studio</a>
+      <button type="button" class="link" id="theme-btn" aria-label="Farbschema wechseln"></button>
+      <button type="button" class="link" id="logout">Abmelden</button>
+    </nav>
+  </header>
+
+  <nav class="views" id="views" aria-label="Bereiche">
+    <button type="button" data-v="start">Start</button><button type="button" data-v="trading">Trading</button><button type="button" data-v="youtube">YouTube</button><button type="button" data-v="sport">Sport</button><button type="button" data-v="rezepte">Rezepte</button>
+  </nav>
+
+  <section class="status" aria-label="Systemstatus">
+    <span class="chip" id="st-bots"><i></i>Bots …</span>
+    <span class="chip" id="st-cop"><i></i>Kopierer …</span>
+    <span class="chip" id="st-yt"><i></i>YouTube …</span>
+    <span class="chip" id="st-pipe" hidden><i></i>Pipelines …</span>
+    <span class="chip" id="st-jour"><i></i>Journal …</span>
+    <span class="chip" id="st-mail"><i></i>E-Mail …</span>
+    <span class="spacer"></span>
+    <span class="chip plain" id="st-upd"></span>
+    <button type="button" class="link sm" id="edit-btn" aria-pressed="false" title="Kacheln verschieben">Anpassen</button>
+  </section>
+
+  <section class="strip" data-view="start" aria-label="Kurzüberblick" style="--c:5">
+    <div data-go="trading"><div class="lbl">Echtgeld · Kopierer</div><div class="big num" id="s2-cop">…</div><div class="sub" id="s2-cop-sub"></div></div>
+    <div data-go="trading"><div class="lbl">Demo-Bots · G/V gesamt</div><div class="big num" id="s2-gv">…</div><div class="sub" id="s2-gv-sub"></div></div>
+    <div data-go="trading"><div class="lbl">Demo-Bots · G/V offen</div><div class="big num" id="s2-open">…</div><div class="sub" id="s2-open-sub"></div></div>
+    <div data-go="youtube"><div class="lbl">YouTube · Aufrufe</div><div class="big num" id="s2-views">…</div><div class="sub" id="s2-views-sub"></div></div>
+    <div data-go="youtube"><div class="lbl">YouTube · Abos</div><div class="big num" id="s2-abos">…</div><div class="sub" id="s2-abos-sub"></div></div>
+  </section>
+
+  <section class="strip" data-view="trading" aria-label="Überblick Trading" style="--c:3">
+    <div data-sub-go="kop"><div class="lbl">Echtgeld · Kopierer</div><div class="big num" id="s-cop">…</div><div class="sub" id="s-cop-sub"></div><svg class="spark" id="sp-cop" aria-hidden="true"></svg></div>
+    <div data-sub-go="bots"><div class="lbl">Eigenkapital-Bot · Kontostand</div><div class="big num" id="s-bots">…</div><div class="sub" id="s-bots-sub"></div><svg class="spark" id="sp-bots" aria-hidden="true"></svg></div>
+    <div data-sub-go="bots"><div class="lbl">Eigenkapital-Bot · G/V 30 Tage</div><div class="big num" id="s-pnl">…</div><div class="sub" id="s-pnl-sub"></div><svg class="spark" id="sp-pnl" aria-hidden="true"></svg></div>
+  </section>
+
+  <nav class="seg subnav" id="subnav" data-view="trading" aria-label="Unterbereiche Trading">
+    <button type="button" data-s="kop">Kopierer</button><button type="button" data-s="week">Woche</button><button type="button" data-s="bots">Bots</button><button type="button" data-s="own">Eigenes Trading</button>
+  </nav>
+
+  <div class="board" id="board">
+  <section class="sec w12" data-card="copier" data-view="trading" data-sub="kop" aria-labelledby="h-cop">
+    <div class="sec-h"><h2 id="h-cop">Signal-Kopierer <span class="tag" id="cop-tag"></span></h2></div>
+    <div id="cop-body"><div class="sec-b muted">Wird geladen …</div></div>
+  </section>
+
+  <section class="sec w12" data-card="week" data-view="trading" data-sub="week" aria-labelledby="h-wk">
+    <div class="sec-h"><h2 id="h-wk">Wochenrückblick <span class="tag" id="wk-tag"></span></h2>
+      <div class="seg" role="group" aria-label="Woche wählen"><button type="button" id="wk-prev" aria-label="Vorige Woche">‹</button><button type="button" id="wk-cur" title="Zur laufenden Woche">KW</button><button type="button" id="wk-next" aria-label="Nächste Woche">›</button></div>
+    </div>
+    <div class="sec-b">
+      <div class="kpis cop-kpis" id="wk-kpis"></div>
+      <div class="tbl-wrap">
+        <table id="wk-table">
+          <thead><tr><th>Quelle</th><th>Trades</th><th title="Gewinner / Verlierer / Break-even">G / V / BE</th><th title="Gewinner ÷ (Gewinner + Verlierer), Break-even zählt nicht">Winrate</th><th>G/V</th><th title="G/V der Woche ÷ Kontostand zu Wochenbeginn">% vom Konto</th><th title="Ø Ergebnis je Trade in Vielfachen des Risikos (Stop-Loss)">Ø R</th><th title="Bester / schlechtester Trade der Woche">Bester / Schlechtester</th><th title="Längste Folge von Verlusttrades in der Woche">Serie</th></tr></thead>
+          <tbody id="wk-rows"><tr><td colspan="9" class="muted">Wird geladen …</td></tr></tbody>
+        </table>
+      </div>
+      <div class="wk-charts">
+        <div><div class="lbl">Tag für Tag · % vom Konto</div><div class="legend" id="wk-legend"></div><svg id="wk-days" role="img" aria-label="Gewinn und Verlust je Tag in Prozent vom Konto"></svg></div>
+        <div><div class="lbl">Letzte 8 Wochen · % vom Konto <span class="muted" style="text-transform:none">(Woche anklicken)</span></div><div class="legend" id="wk-legend2"></div><svg id="wk-trend" role="img" aria-label="Gewinn und Verlust der letzten 8 Wochen in Prozent vom Konto"></svg></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec w12" data-card="bots" data-view="trading" data-sub="bots" aria-labelledby="h-bots">
+    <div class="sec-h">
+      <h2 id="h-bots">Trading-Bots <span class="tag">Zeile anklicken für Details</span></h2><span style="display:flex;gap:8px"><a class="link" href="bot.html">Bot-Cockpit ↗</a><a class="link" href="labor.html">Labor ↗</a></span>
+    </div>
+    <div class="tbl-wrap">
+      <table id="bots-table">
+        <thead><tr><th>Bot</th><th>Status</th><th>Kontostand</th><th title="Gewinn/Verlust der gerade offenen Positionen (Equity − Kontostand), minütlich">G/V offen</th><th>G/V gesamt</th><th>Trades</th><th>Winrate</th><th>Ø CRV</th><th>Profit-Faktor</th><th>Max. DD</th></tr></thead>
+        <tbody id="bots"><tr><td colspan="10" class="muted">Wird geladen …</td></tr></tbody>
+      </table>
+    </div>
+    <div class="chart-grid">
+      <div class="chart-box" id="eq-box">
+        <div class="sec-h" style="padding:0 0 10px;border:0">
+          <div class="legend" id="eq-legend" style="margin:0"></div>
+          <div class="seg" role="group" aria-label="Zeitraum des Verlaufs" id="range">
+            <button type="button" data-d="7">7 T</button><button type="button" data-d="30" aria-pressed="true">30 T</button><button type="button" data-d="90">90 T</button><button type="button" data-d="100000">Gesamt</button>
+          </div>
+        </div>
+        <svg id="eq" role="img" aria-label="Kontoverlauf aller Bots"></svg>
+        <div class="tip" id="eq-tip" hidden></div>
+      </div>
+      <aside class="side" id="detail"></aside>
+    </div>
+  </section>
+
+    <section class="sec w12" data-card="pos" data-view="trading" data-sub="kop bots" aria-labelledby="h-pos">
+      <div class="sec-h"><h2 id="h-pos">Offene Positionen <span class="tag" id="pos-tag"></span></h2></div>
+      <div class="tbl-wrap">
+        <table id="pos-table">
+          <thead><tr><th>Bot</th><th>Symbol</th><th>Richtung</th><th>Lots</th><th>Einstieg</th><th>Aktuell</th><th>Stop</th><th>Ziel</th><th>G/V</th><th>Bein</th></tr></thead>
+          <tbody id="pos-body"><tr><td colspan="10" class="muted">Wird geladen …</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="sec w6" data-card="legs" data-view="trading" data-sub="bots" aria-labelledby="h-legs">
+      <div class="sec-h"><h2 id="h-legs">Ertrag je Bein <span class="tag" id="legs-tag">gewählter Bot · geschlossene Trades, netto</span></h2></div>
+      <div class="sec-b" id="legs-body"><div class="muted">Wird geladen …</div></div>
+    </section>
+
+    <section class="sec w6" data-card="gates" data-view="trading" data-sub="bots" aria-labelledby="h-gates">
+      <div class="sec-h"><h2 id="h-gates">Demo-Test <span class="tag" id="gates-tag"></span></h2></div>
+      <div class="sec-b" id="gates-body"><div class="muted">Wird geladen …</div></div>
+    </section>
+
+    <section class="sec w8" data-card="own" data-view="trading" data-sub="own" aria-labelledby="h-own">
+      <div class="sec-h"><h2 id="h-own">Eigenes Trading <span class="tag" id="own-stand"></span></h2><a class="link" href="journal.html">Journal ↗</a></div>
+      <div class="sec-b">
+        <div class="kpis" id="own-kpis"></div>
+        <div class="lbl" style="margin-bottom:6px">Gewinn/Verlust pro Woche</div>
+        <div class="bars"><svg id="own-bars" role="img" aria-label="Gewinn und Verlust pro Woche"></svg></div>
+      </div>
+    </section>
+
+
+    <section class="sec w4" data-card="jour" data-view="trading" data-sub="own" aria-labelledby="h-jour">
+      <div class="sec-h"><h2 id="h-jour">Trading-Journal</h2><a class="link" href="journal.html">Öffnen ↗</a></div>
+      <div class="sec-b"><div class="lbl" style="margin-bottom:4px">Letzte Trades</div><ul class="list" id="jour-list"><li class="muted">Wird geladen …</li></ul></div>
+    </section>
+
+
+    <section class="sec w6" data-card="proj" data-view="start" aria-labelledby="h-proj">
+      <div class="sec-h"><h2 id="h-proj">Projekte <span class="tag" id="proj-stand"></span></h2><a class="link" href="projekte.html">Alle ↗</a></div>
+      <div class="sec-b"><ul class="proj-list" id="proj-list"><li class="muted">Wird geladen …</li></ul></div>
+    </section>
+    <section class="sec w6" data-card="news" data-view="start" aria-labelledby="h-news">
+      <div class="sec-h"><h2 id="h-news">Aktuelles <span class="tag" id="news-stand"></span></h2><a class="link" href="https://www.tagesschau.de" target="_blank" rel="noopener">tagesschau.de ↗</a></div>
+      <div class="sec-b"><ul class="news-list" id="news-list"><li class="muted">Wird geladen …</li></ul></div>
+    </section>
+    <section class="sec w6" data-card="todo" data-view="start" aria-labelledby="h-todo">
+      <div class="sec-h"><h2 id="h-todo">To-dos <span class="tag" id="todo-stand"></span></h2></div>
+      <div class="sec-b">
+        <form class="todo-add" id="todo-form" autocomplete="off">
+          <input id="todo-titel" placeholder="Neues To-do …" maxlength="200" aria-label="Neues To-do">
+          <input id="todo-faellig" type="date" aria-label="Fällig am (optional)" title="Fällig am (optional)">
+          <button type="submit" class="link sm">+</button>
+        </form>
+        <div class="todo-quick" id="todo-quick">
+          <button type="button" data-d="0">heute</button><button type="button" data-d="1">morgen</button><button type="button" data-d="7">nächste Woche</button><button type="button" data-d="">ohne Datum</button>
+        </div>
+        <div id="todo-list"><div class="muted">Wird geladen …</div></div>
+      </div>
+    </section>
+    <section class="sec w6" data-card="mail" data-view="start" aria-labelledby="h-mail">
+      <div class="sec-h"><h2 id="h-mail">E-Mail · Wichtig <span class="tag" id="mail-stand"></span></h2><a class="link" href="https://mail.google.com/mail/u/0/#label/Cockpit%2FWichtig" target="_blank" rel="noopener">Gmail ↗</a></div>
+      <div class="sec-b"><ul class="mail-list" id="mail-list"><li class="muted" style="display:block">Wird geladen …</li></ul></div>
+    </section>
+    <section class="sec w12" data-card="sport" data-view="sport" aria-labelledby="h-sport">
+      <div class="sec-h"><h2 id="h-sport">Sport <span class="tag" id="sport-stand"></span></h2><a class="link" id="lk-sport" target="_blank" rel="noopener" hidden>Öffnen ↗</a></div>
+      <div class="sec-b">
+        <div class="sp-week" id="sp-week"><div class="muted">Wird geladen …</div></div>
+        <div class="lbl" style="margin:16px 0 6px">Wochen</div>
+        <div class="sp-weeks" id="sp-weeks"></div>
+        <div class="lbl" style="margin:16px 0 6px">Trainings</div>
+        <ul class="sp-days" id="sp-days"></ul>
+      </div>
+    </section>
+    <section class="sec w12" data-card="rec" data-view="rezepte" aria-labelledby="h-rec">
+      <div class="sec-h"><h2 id="h-rec">Rezeptbuch</h2><a class="link" href="https://martincode27.github.io/Rezepte/">Öffnen ↗</a></div>
+      <div class="sec-b">
+        <div class="kpis" style="grid-template-columns:repeat(4,1fr)">
+          <div><div class="lbl">Rezepte</div><div class="big num" id="rec-total">…</div></div>
+          <div><div class="lbl">Neu diese Woche</div><div class="big num" id="rec-week">…</div></div>
+          <div><div class="lbl">Neu diesen Monat</div><div class="big num" id="rec-month">…</div></div>
+          <div><div class="lbl">Im Vorrat</div><div class="big num" id="rec-pantry">…</div></div>
+        </div>
+        <div class="rec-pick" id="rec-pick"></div>
+        <div class="lbl" style="margin:6px 0">Zuletzt hinzugefügt</div>
+        <div class="rec-grid" id="rec-list"><div class="muted">Wird geladen …</div></div>
+        <div class="lbl" style="margin:10px 0 6px">Kategorien</div>
+        <div class="rec-cats" id="rec-cats"></div>
+      </div>
+    </section>
+
+    <section class="sec w12" data-card="yt-ai" data-view="youtube" data-projekt="AI-Shorts" aria-labelledby="h-yt-ai">
+      <div class="sec-h"><h2 id="h-yt-ai">YouTube · AI-Shorts</h2><a class="link" href="https://studio.youtube.com" target="_blank" rel="noopener">Studio ↗</a></div>
+      <div class="sec-b"><div class="pipe" hidden></div><div class="yt-grid"><div class="muted">Wird geladen …</div></div></div>
+    </section>
+
+  </div>
+
+  <p class="foot">Alles echte Daten. Bots und Signal-Kopierer melden sich jede Minute, YouTube alle 15 Min., eigenes Trading kommt aus dem Journal (Stand: letzter Besuch dort).</p>
+</div>
+
+<script>
+(function(){
+  const fmtEUR = v => (v<0?"−":"") + Math.abs(v).toLocaleString("de-DE",{maximumFractionDigits:0}) + " €";
+  const fmtSigned = v => (v>0?"+":v<0?"−":"") + Math.abs(v).toLocaleString("de-DE",{maximumFractionDigits:0}) + " €";
+  const pct = v => v.toLocaleString("de-DE",{maximumFractionDigits:1}) + " %";
+  const cls = v => v>=0 ? "pos" : "neg";
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+  const now = new Date();
+  document.getElementById("today").textContent = now.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"});
+
+
+  // ---------- Trading-Bots (echte Daten aus bot_status / bot_trades / bot_equity) ----------
+  // Die Kennzahlen rechnet das Melde-Skript, hier wird nur angezeigt.
+  let BOTS = [], TRADES = [], EQUITY = [], POSITIONS = [], LEGS = [], HEALTH = [];
+  const COLORS = ["--s1","--s2","--s3","--s4"];
+  const STALE_HOURS = 1; // Bots melden minütlich, YouTube alle 15 Min. -> ab 1 Std. ohne Meldung warnen
+  const CUR = {USD:"$", EUR:"€", GBP:"£", CHF:"CHF"};
+  const money = (v, cur, signed) => v == null ? "–" :
+    (signed ? (v>0?"+":v<0?"−":"") : (v<0?"−":"")) + Math.abs(v).toLocaleString("de-DE",{minimumFractionDigits:2, maximumFractionDigits:2}) + " " + (CUR[cur] || cur || "");
+  const dec = (v, d=2) => v == null ? "–" : v.toFixed(d).replace(".",",");
+  const hoursSince = ts => (Date.now() - new Date(ts)) / 36e5;
+  function ago(ts){
+    const m = Math.max(0, Math.round((Date.now() - new Date(ts)) / 6e4));
+    return m < 60 ? `vor ${m} Min.` : m < 2880 ? `vor ${Math.round(m/60)} Std.` : `vor ${Math.round(m/1440)} Tagen`;
+  }
+  const botState = b => hoursSince(b.zuletzt_gemeldet) < STALE_HOURS ? ["run","meldet sich"] : ["stop","keine Meldung"];
+
+  let range = 30, selected = null;
+  const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+  async function loadBots(){
+    try{
+      const opt = path => sb(path).catch(() => []);   // Erweiterung: fehlt eine Tabelle, laeuft der Rest weiter
+      const since = wkMonday(-7).toISOString();
+      const [st, tr, eq, pos, legs, hl, ctr, wtr] = await Promise.all([
+        sb("bot_status?select=*&order=bot_id"),
+        sb("bot_trades?select=bot_id,symbol,richtung,geschlossen,gv,risiko&bot_id=neq.copier&order=geschlossen.desc&limit=500"),
+        sb("bot_equity?select=bot_id,tag,kontostand&order=tag"),
+        opt("bot_positions?select=*&order=bot_id,seit.desc"),
+        opt("bot_legs?select=*&order=bot_id,netto.desc"),
+        opt("bot_health?select=*"),
+        opt("bot_trades?select=bot_id,symbol,richtung,eroeffnet,geschlossen,gv,risiko,kommentar&bot_id=eq.copier&order=geschlossen&limit=5000"),
+        opt(`bot_trades?select=bot_id,symbol,richtung,geschlossen,gv,risiko,kommentar&geschlossen=gte.${encodeURIComponent(since)}&order=geschlossen&limit=5000`),
+      ]);
+      POSITIONS = pos; LEGS = legs; HEALTH = hl;
+      // Kopierer (Echtgeld) eigene Karte, Bot-Tabelle/-Verlauf nur für die Demo-Bots
+      COP = st.find(b => b.bot_id === "copier") || null; COP_TR = ctr; WK_TR = wtr; EQ_ALL = eq;
+      BOTS = st.filter(b => b.bot_id !== "copier").map((b,i) => ({...b, color: COLORS[i % COLORS.length]}));
+      TRADES = tr; EQUITY = eq.filter(r => r.bot_id !== "copier");
+      if(!BOTS.some(b => b.bot_id === selected)) selected = BOTS.length ? BOTS[0].bot_id : null;
+      renderBots();
+    }catch(e){
+      document.getElementById("bots").innerHTML = `<tr><td colspan="10" class="err">Bots konnten nicht geladen werden (${esc(e.message)}).</td></tr>`;
+      document.getElementById("s-bots").textContent = "–";
+      document.getElementById("s-pnl").textContent = "–";
+    }
+  }
+
+
+  // ---------- Trading-Erweiterung: Betrieb, offene Positionen, Ertrag je Bein, Demo-Gates ----------
+  const healthOf = id => HEALTH.find(h => h.bot_id === id);
+  function betriebHTML(b){
+    const h = healthOf(b.bot_id); if(!h) return "";
+    const hb = h.herzschlag ? hoursSince(h.herzschlag) * 60 : null;      // Minuten
+    const okProc = h.prozesse === 2, okBeat = hb != null && hb < 25;
+    const w = h.waechter || {};
+    return `<div class="hlth"><div class="lbl">Betrieb</div>
+      <div class="kv"><span>Prozesse</span><span class="num ${okProc ? "pos" : "neg"}">${h.prozesse ?? "–"} / 2</span></div>
+      <div class="kv"><span>Aktive Beine</span><span class="num">${h.beine ?? "–"}</span></div>
+      <div class="kv"><span>Herzschlag</span><span class="num ${okBeat ? "pos" : "neg"}">${hb == null ? "–" : (hb < 60 ? "vor " + Math.round(hb) + " Min." : ago(h.herzschlag))}</span></div>
+      <div class="kv"><span>Fehler seit Start</span><span class="num">${h.fehler ?? "–"}</span></div>
+      <div class="kv"><span>Wächter (Spread / Margin)</span><span class="num">${w.spread ?? 0} / ${w.margin ?? 0}</span></div>
+      <div class="kv"><span>Margin-Level</span><span class="num">${h.margin_level == null ? "–" : Math.round(h.margin_level).toLocaleString("de-DE") + " %"}</span></div></div>`;
+  }
+
+  function renderPositions(){
+    const body = document.getElementById("pos-body");
+    const kop = document.getElementById("app").dataset.sub === "kop";   // Kopierer und Bots zeigen je ihre eigenen Positionen
+    const fresh = POSITIONS.filter(p => hoursSince(p.aktualisiert) < 0.25 && (p.bot_id === "copier") === kop);   // nur Zeilen der letzten 15 Min.
+    document.getElementById("pos-tag").textContent = fresh.length ? `${fresh.length} offen` : "";
+    if(!fresh.length){ body.innerHTML = `<tr><td colspan="10" class="muted">Keine offenen Positionen (oder letzte Meldung älter als 15 Min.).</td></tr>`; return; }
+    const name = id => ([...BOTS, COP].find(b => b && b.bot_id === id) || {}).name || id;
+    const cur = id => ([...BOTS, COP].find(b => b && b.bot_id === id) || {}).waehrung;
+    const px = v => v == null ? "–" : (+v).toLocaleString("de-DE", {maximumFractionDigits: 5});
+    body.innerHTML = fresh.sort((a, b) => b.gv - a.gv).map(p => `<tr>
+      <td data-label="Bot">${esc(name(p.bot_id))}</td><td data-label="Symbol"><b>${esc(p.symbol)}</b></td>
+      <td data-label="Richtung" class="${p.richtung === "long" ? "pos" : "neg"}">${p.richtung === "long" ? "▲ long" : "▼ short"}</td>
+      <td class="num" data-label="Lots">${dec(p.volumen)}</td><td class="num" data-label="Einstieg">${px(p.einstieg)}</td><td class="num" data-label="Aktuell">${px(p.aktuell)}</td>
+      <td class="num" data-label="Stop">${px(p.sl)}</td><td class="num" data-label="Ziel">${px(p.tp)}</td>
+      <td class="num ${cls(p.gv)}" data-label="G/V"><b>${money(p.gv, cur(p.bot_id), true)}</b></td>
+      <td data-label="Bein" class="bot-meta">${esc(p.bein || "")}</td></tr>`).join("");
+  }
+
+  function renderLegs(){
+    const el = document.getElementById("legs-body");
+    const b = BOTS.find(x => x.bot_id === selected);
+    const rows = LEGS.filter(l => l.bot_id === selected).sort((a, c) => c.netto - a.netto);
+    document.getElementById("legs-tag").textContent = b ? `${b.name} · geschlossene Trades, netto` : "";
+    if(!rows.length){ el.innerHTML = `<div class="muted">Noch keine geschlossenen Trades je Bein.</div>`; return; }
+    const mx = Math.max(1, ...rows.map(r => Math.abs(r.netto)));
+    el.innerHTML = rows.map(r => {
+      const w = Math.abs(r.netto) / mx * 50, left = r.netto >= 0 ? 50 : 50 - w;
+      return `<div class="legrow"><span class="nm" title="${esc(r.bein)}">${esc(r.bein)}</span>
+        <div class="trk"><i style="left:${left}%;width:${w}%;background:var(${r.netto >= 0 ? "--good" : "--bad"})"></i></div>
+        <span class="v num ${cls(r.netto)}">${money(r.netto, b && b.waehrung, true)} <span class="muted">(${r.trades})</span></span></div>`;
+    }).join("");
+  }
+
+  function renderGates(){
+    const el = document.getElementById("gates-body");
+    const h = healthOf(selected), b = BOTS.find(x => x.bot_id === selected);
+    if(!h || !h.gate){ el.innerHTML = `<div class="muted">Keine Gate-Daten (Melde-Skript neu starten).</div>`; return; }
+    const g = h.gate, k = g.kriterien || {};
+    const start = new Date(g.start), end = new Date(g.ende), nowD = new Date();
+    const total = (end - start) / 864e5, done = Math.min(total, Math.max(0, (nowD - start) / 864e5));
+    document.getElementById("gates-tag").textContent = `${esc(g.start.split("-").reverse().join("."))} – ${esc(g.ende.split("-").reverse().join("."))}`;
+    const row = (ok, text, val, hint) => `<div class="gate"><span class="${ok ? "ok" : "no"}">${ok ? "✓" : "○"}</span><span>${text}</span><span class="num">${val}</span>${hint ? `<span class="hint">${hint}</span>` : ""}</div>`;
+    const months = Object.entries(g.monate || {}).map(([m, v]) => `${m.slice(5)}/${m.slice(2,4)}: ${money(v, b && b.waehrung, true)}`).join(" · ") || "noch kein Monat";
+    const trPct = Math.min(100, g.trades / 100 * 100);
+    el.innerHTML = `
+      <div class="meter"><div class="row"><span>Zeitraum</span><span class="num">Tag ${Math.round(done)} von ${Math.round(total)}</span></div>
+        <div class="bar"><i style="width:${(done / total * 100).toFixed(1)}%"></i></div></div>
+      <div style="margin-top:8px">
+      ${row(k.netto_plus, "Nettoplus seit Start", money(g.netto, b && b.waehrung, true))}
+      ${row(k.jeder_monat_plus, "Jeder Monat im Plus", "", months)}
+      ${row(k.dd_unter_12, "Max. Drawdown unter 12 %", dec(g.max_dd_pct) + " %")}
+      ${row(k.trades_100, "Mindestens 100 Trades", g.trades + " / 100", `<div class="meter" style="margin-top:4px"><div class="bar"><i style="width:${trPct}%"></i></div></div>`)}
+      ${row(k.avg_r_005, "Ø Ergebnis ≥ +0,05 R je Trade", g.avg_r == null ? "–" : (g.avg_r > 0 ? "+" : "") + dec(g.avg_r, 3) + " R")}
+      </div>
+      <div class="hint" style="font-size:11.5px;color:var(--ink-3);margin-top:8px">Wenige Trades erlauben noch kein Urteil. Kriterien aus dem Plan „Weg zum Ziel“ (3 Monate Demo, Beine seit 07.10.).</div>`;
+  }
+
+  // ---------- Signal-Kopierer + Wochenrückblick (2026-10-30) ----------
+  // Kopierer = bot_id "copier", meldet wie die Bots.
+  // Kanal aus dem Order-Kommentar: TGY… = H.O.F Yellow, TG… = Ruthless VIP, ohne Kennung = von Hand eröffnet.
+  let COP = null, COP_TR = [], WK_TR = [], EQ_ALL = [], wkOff = 0;
+  const COP_COLOR = "--s4", WK_MAX = 7;
+  const KANAL = {Ruthless: "Ruthless VIP", Yellow: "H.O.F Yellow", Manuell: "Von Hand"};
+  const kanalOf = t => { const c = t.kommentar || ""; return c.startsWith("TGY") ? "Yellow" : c.startsWith("TG") ? "Ruthless" : "Manuell"; };
+  const signalOf = t => /^TGY?\d+/.test(t.kommentar || "") ? t.kommentar.split("_")[0] : null;
+  const sgn = (v, d=1) => v == null ? "–" : (v>0?"+":v<0?"−":"") + Math.abs(v).toLocaleString("de-DE",{minimumFractionDigits:d, maximumFractionDigits:d});
+  const fmtR = v => v == null ? "–" : sgn(v, 2) + " R";
+  const fmtPF = v => v == null ? "–" : v === Infinity ? "∞" : dec(v);
+  const byClose = (a, b) => a.geschlossen < b.geschlossen ? -1 : a.geschlossen > b.geschlossen ? 1 : 0;
+  const dayISO = d => new Date(d.getTime() - d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+  const fdm = d => d.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"});
+  function wkMonday(off){ const x = new Date(); x.setHours(0,0,0,0); x.setDate(x.getDate() - ((x.getDay()+6)%7) + 7*off); return x; }
+  function kwNr(d){ const x = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const n = x.getUTCDay() || 7; x.setUTCDate(x.getUTCDate() + 4 - n); const y0 = new Date(Date.UTC(x.getUTCFullYear(),0,1)); return Math.ceil(((x - y0) / 864e5 + 1) / 7); }
+
+  // Kennzahlen einer Trade-Liste. Winrate ohne Break-even (G/V = 0, z. B. Stop auf Einstieg).
+  function stats(T){
+    T = [...T].sort(byClose);
+    const w = T.filter(t => t.gv > 0), l = T.filter(t => t.gv < 0);
+    const sw = w.reduce((a,t) => a + t.gv, 0), sl = -l.reduce((a,t) => a + t.gv, 0);
+    const rs = T.filter(t => t.risiko > 0).map(t => t.gv / t.risiko);
+    let run = 0, serie = 0;
+    T.forEach(t => { if(t.gv < 0){ run++; serie = Math.max(serie, run); } else if(t.gv > 0) run = 0; });
+    return {n: T.length, w: w.length, l: l.length, be: T.length - w.length - l.length, net: sw - sl,
+      wr: w.length + l.length ? w.length / (w.length + l.length) * 100 : null, pf: sl ? sw / sl : (sw ? Infinity : null),
+      avgW: w.length ? sw / w.length : null, avgL: l.length ? -sl / l.length : null,
+      avgR: rs.length ? rs.reduce((a,v) => a + v, 0) / rs.length : null, serie,
+      best: T.length ? T.reduce((a,t) => t.gv > a.gv ? t : a) : null, worst: T.length ? T.reduce((a,t) => t.gv < a.gv ? t : a) : null,
+      sig: new Set(T.map(signalOf).filter(Boolean)).size};
+  }
+  // Kontostand am letzten Handelstag vor `day` (YYYY-MM-DD), sonst Startkapital
+  function balBefore(id, day){
+    let v = null;
+    for(const r of EQ_ALL) if(r.bot_id === id && r.tag < day) v = r.kontostand;
+    if(v != null) return v;
+    const b = id === "copier" ? COP : BOTS.find(x => x.bot_id === id);
+    return b ? b.startkapital : null;
+  }
+
+  // Kopierer lebt: Melde-Skript meldet sich und der Listener schreibt seinen Herzschlag
+  function copLive(){
+    const h = healthOf("copier");
+    return !!COP && !!h && !!h.herzschlag && hoursSince(h.herzschlag) * 60 < 10 && botState(COP)[0] === "run";
+  }
+  const netSince = (T, from) => T.filter(t => new Date(t.geschlossen) >= from).reduce((a, t) => a + (t.gv || 0), 0);
+  const today0 = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+  function renderCopSummary(){
+    const big = document.getElementById("s-cop"), sub = document.getElementById("s-cop-sub");
+    if(!COP){ big.textContent = "–"; sub.textContent = "noch keine Meldung"; spark("sp-cop", [], "line"); return; }
+    const cur = COP.waehrung;
+    big.textContent = money(COP.kontostand, cur);
+    sub.textContent = `Heute ${money(netSince(COP_TR, today0()), cur, true)} · Woche ${money(netSince(COP_TR, wkMonday(0)), cur, true)} · ${COP.offene_positionen ?? 0} offen`;
+    let run = COP.startkapital || 0;
+    spark("sp-cop", [run, ...[...COP_TR].sort(byClose).map(t => run += t.gv)], "line");
+  }
+
+  function renderCopier(){
+    const body = document.getElementById("cop-body");
+    if(!COP){ body.innerHTML = `<div class="sec-b muted">Noch keine Meldung vom Kopierer (das Melde-Skript läuft jede Minute).</div>`; return; }
+    const cur = COP.waehrung, T = [...COP_TR].sort(byClose), st = stats(T);
+    const h = healthOf("copier"), hbMin = h && h.herzschlag ? hoursSince(h.herzschlag) * 60 : null;
+    const live = copLive();
+    const rendite = COP.startkapital ? (COP.kontostand - COP.startkapital) / COP.startkapital * 100 : null;
+    const seit = T.length ? new Date(T[0].eroeffnet || T[0].geschlossen) : null;
+    document.getElementById("cop-tag").textContent = `${COP.broker || ""} · ${COP.is_demo ? "Demo" : "Echtgeld"}${seit ? " · seit " + seit.toLocaleDateString("de-DE") : ""}`;
+    const op = gvOffen(COP);
+    const k = [
+      ["Kontostand", money(COP.kontostand, cur), "", `Start ${money(COP.startkapital, cur)} · offen ${money(op, cur, true)}`],
+      ["G/V gesamt", money(st.net, cur, true), cls(st.net), `Rendite ${rendite == null ? "–" : sgn(rendite) + " %"}`],
+      ["Max. Drawdown", COP.max_dd_pct ? "−" + pct(COP.max_dd_pct) : "0 %", COP.max_dd_pct ? "neg" : "", "vom Höchststand (abgeschl. Trades)"],
+      ["Winrate", st.wr == null ? "–" : pct(st.wr), "", `${st.w} Gewinner · ${st.l} Verlierer · ${st.be} BE`],
+      ["Profit-Faktor", fmtPF(st.pf), st.pf == null ? "" : st.pf >= 1 ? "pos" : "neg", `Ø ${fmtR(st.avgR)} je Trade`],
+      ["Ø Gewinner / Verlierer", `${money(st.avgW, cur, true)} / ${money(st.avgL, cur, true)}`, "", st.avgW && st.avgL ? `Verhältnis ${dec(st.avgW / -st.avgL)} : 1` : ""],
+      ["Signale / Trades", `${st.sig} / ${st.n}`, "", `längste Verlustserie ${st.serie}`],
+      ["Kopierer", live ? "läuft" : "kein Lebenszeichen", live ? "pos" : "neg", `${hbMin == null ? "–" : hbMin < 60 ? "Herzschlag vor " + Math.round(hbMin) + " Min." : "Herzschlag " + ago(h.herzschlag)} · ${COP.offene_positionen ?? 0} offen`],
+    ];
+    const kanal = Object.keys(KANAL).map(key => ({key, T: T.filter(t => kanalOf(t) === key)})).filter(x => x.T.length);
+    const sym = {};
+    T.forEach(t => { const s = (t.symbol || "?").replace(/\.s$/, ""); sym[s] = sym[s] || {n: 0, v: 0}; sym[s].n++; sym[s].v += t.gv; });
+    const symRows = Object.entries(sym).sort((a, b) => b[1].v - a[1].v), mx = Math.max(1, ...symRows.map(([, s]) => Math.abs(s.v)));
+    const last = T.slice(-8).reverse();
+    body.innerHTML = `
+      <div class="sec-b"><div class="kpis cop-kpis" style="margin-bottom:0">${k.map(([l, v, c, s]) => `<div><div class="lbl">${l}</div><div class="big num ${c}">${v}</div><div class="sub">${esc(s)}</div></div>`).join("")}</div></div>
+      <div class="chart-grid">
+        <div class="chart-box" id="cop-box">
+          <svg id="cop-eq" role="img" aria-label="Kontostand des Kopierers und Gewinn oder Verlust je Tag"></svg>
+          <div class="tip" id="cop-tip" hidden></div>
+        </div>
+        <aside class="side"><div><div class="lbl">Nach Kanal</div>
+          ${kanal.map(x => { const s = stats(x.T); return `<div class="cop-k">
+            <div class="kv"><b>${esc(KANAL[x.key])}</b><span class="num ${cls(s.net)}">${money(s.net, cur, true)}</span></div>
+            <div class="m">${s.sig ? s.sig + " Signale · " : ""}${s.n} Trades · Winrate ${s.wr == null ? "–" : pct(s.wr)}</div>
+            <div class="m">PF ${fmtPF(s.pf)} · Ø ${fmtR(s.avgR)} · bester ${money(s.best && s.best.gv, cur, true)}</div></div>`; }).join("") || `<div class="muted">Noch keine Trades.</div>`}
+        </div></aside>
+      </div>
+      <div class="sec-b cop-two">
+        <div><div class="lbl" style="margin-bottom:6px">Nach Symbol</div>
+          ${symRows.map(([s, v]) => { const w = Math.abs(v.v) / mx * 50, left = v.v >= 0 ? 50 : 50 - w; return `<div class="legrow"><span class="nm">${esc(s)}</span>
+            <div class="trk"><i style="left:${left}%;width:${w}%;background:var(${v.v >= 0 ? "--good" : "--bad"})"></i></div>
+            <span class="v num ${cls(v.v)}">${money(v.v, cur, true)} <span class="muted">(${v.n})</span></span></div>`; }).join("") || `<div class="muted">–</div>`}</div>
+        <div><div class="lbl" style="margin-bottom:4px">Letzte Trades</div>
+          ${last.length ? `<ul class="list">${last.map(t => `<li><span>${esc((t.symbol || "").replace(/\.s$/, ""))} <span class="muted">${t.richtung === "long" ? "▲" : "▼"} ${esc(KANAL[kanalOf(t)])} · ${new Date(t.geschlossen).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</span></span><span class="num ${cls(t.gv)}">${money(t.gv, cur, true)}</span></li>`).join("")}</ul>` : `<div class="muted">Noch keine Trades.</div>`}</div>
+      </div>`;
+    renderCopChart();
+  }
+
+  // Oben Kontostand zum Tagesende als Linie, darunter G/V je Tag auf denselben Tagesspalten
+  function renderCopChart(){
+    const svg = document.getElementById("cop-eq"); if(!svg) return; svg.innerHTML = "";
+    const W = svg.clientWidth || 700, H = 340, m = {l:62, r:14};
+    const eq = {t:24, b:216}, day = {t:250, b:316};
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    if(!COP || !COP_TR.length){
+      const tx = el("text",{x:W/2,y:H/2,"text-anchor":"middle","font-size":13,fill:cssVar("--ink-3")}); tx.textContent = "Noch keine abgeschlossenen Trades"; svg.appendChild(tx); return;
+    }
+    const cur = COP.waehrung, sym = CUR[cur] || cur || "", T = [...COP_TR].sort(byClose), start = COP.startkapital || 0;
+    const ink = cssVar("--ink-3"), label = (x, y, txt, anchor, size) => { const t = el("text",{x,y,"text-anchor":anchor,"font-size":size || 11,fill:ink}); t.textContent = txt; svg.appendChild(t); return t; };
+    const num = (x, y, txt) => label(x, y, txt, "end").setAttribute("font-family","JetBrains Mono, monospace");
+    const t0 = new Date(T[0].eroeffnet || T[0].geschlossen).getTime(), now = Math.max(Date.now(), new Date(T[T.length-1].geschlossen).getTime());
+    // Kalendertage als gleich breite Spalten, auch ohne Trades
+    const days = [], c = new Date(t0); c.setHours(0,0,0,0);
+    while(c.getTime() <= now){ const a = c.getTime(); c.setDate(c.getDate() + 1); days.push({a, b: c.getTime(), T: []}); }
+    T.forEach(t => { const g = new Date(t.geschlossen).getTime(), d = days.find(d => g >= d.a && g < d.b); if(d) d.T.push(t); });
+    let run = start;
+    days.forEach(d => { const open = run; let low = run; d.T.forEach(t => { run += t.gv; low = Math.min(low, run); }); d.net = run - open; d.open = open; d.end = run; d.low = low; });
+    const tA = days[0].a, tB = days[days.length-1].b, x = t => m.l + (t - tA) / (tB - tA) * (W - m.l - m.r), mid = d => (x(d.a) + x(d.b)) / 2;
+
+    // Kontostand
+    label(m.l, 12, "Kontostand", "start", 12);
+    let lo = Math.min(start, ...days.map(d => d.end)), hi = Math.max(start, ...days.map(d => d.end));
+    const range = (hi - lo) || 10; lo -= range * 0.14; hi += range * 0.14;
+    const y = v => eq.t + (hi - v) / (hi - lo) * (eq.b - eq.t);
+    const step = niceStep((hi - lo) / 4);
+    for(let v = Math.ceil(lo / step) * step; v <= hi; v += step){
+      svg.appendChild(el("line",{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),stroke:cssVar("--grid")}));
+      num(m.l-8, y(v)+4, Math.round(v).toLocaleString("de-DE") + " " + sym);
+    }
+    const band = el("rect",{y:eq.t,height:day.b-eq.t,fill:ink,opacity:.1,visibility:"hidden"}); svg.appendChild(band);
+    svg.appendChild(el("line",{x1:m.l,x2:W-m.r,y1:y(start),y2:y(start),stroke:ink,"stroke-dasharray":"4 4"}));
+    label(W-m.r, y(start)-5, "Start " + money(start, cur), "end");
+    const last = days[days.length-1], lx = mid(last), ly = y(last.end);
+    const line = `M ${x(tA).toFixed(1)} ${y(start).toFixed(1)} ` + days.map(d => `L ${mid(d).toFixed(1)} ${y(d.end).toFixed(1)}`).join(" ");
+    svg.appendChild(el("path",{d: line, fill:"none", stroke:cssVar(COP_COLOR), "stroke-width":2, "stroke-linejoin":"round"}));
+    svg.appendChild(el("circle",{cx:lx,cy:ly,r:4,fill:cssVar(COP_COLOR),stroke:cssVar("--panel"),"stroke-width":2}));
+    // Wert dort, wo die Linie nicht herkommt: steigend darüber, fallend darunter
+    const endTx = el("text",{x:W-m.r,y:ly + (last.net >= 0 ? -10 : 19),"text-anchor":"end","font-size":12,"font-weight":600,fill:cssVar("--ink")});
+    endTx.textContent = money(last.end, cur); svg.appendChild(endTx);
+
+    // G/V je Tag
+    label(m.l, day.t-10, "Gewinn / Verlust je Tag", "start", 12);
+    const dHi = Math.max(0, ...days.map(d => d.net)), dLo = Math.min(0, ...days.map(d => d.net));
+    const yd = v => day.t + (dHi - v) / ((dHi - dLo) || 1) * (day.b - day.t);
+    if(dHi > 0) num(m.l-8, yd(dHi)+8, money(dHi, cur, true).replace(/,\d+/, ""));
+    if(dLo < 0) num(m.l-8, yd(dLo), money(dLo, cur, true).replace(/,\d+/, ""));
+    days.forEach(d => {
+      if(!d.net) return;
+      const slot = x(d.b) - x(d.a), w = Math.min(slot * 0.62, 30), bx = x(d.a) + (slot - w) / 2, up = d.net > 0, base = yd(0), top = yd(d.net);
+      const r = Math.min(4, w / 2, Math.abs(base - top)), s = up ? 1 : -1;
+      svg.appendChild(el("path",{d:`M ${bx} ${base} L ${bx} ${top+s*r} Q ${bx} ${top} ${bx+r} ${top} L ${bx+w-r} ${top} Q ${bx+w} ${top} ${bx+w} ${top+s*r} L ${bx+w} ${base} Z`, fill:cssVar(up ? "--good" : "--bad")}));
+    });
+    svg.appendChild(el("line",{x1:m.l,x2:W-m.r,y1:yd(0),y2:yd(0),stroke:ink}));
+    const every = Math.max(1, Math.ceil(days.length / Math.max(2, Math.floor((W - m.l - m.r) / 56))));
+    days.forEach((d, i) => { if(i % every === 0) label(mid(d), H-6, fdm(new Date(d.a)), "middle"); });
+
+    // Hover: ganzer Tag
+    const mark = el("circle",{r:4,fill:cssVar(COP_COLOR),stroke:cssVar("--panel"),"stroke-width":2,visibility:"hidden"}); svg.appendChild(mark);
+    const hit = el("rect",{x:m.l,y:eq.t,width:W-m.l-m.r,height:day.b-eq.t,fill:"transparent"}); svg.appendChild(hit);
+    const tip = document.getElementById("cop-tip"), box = document.getElementById("cop-box");
+    hit.addEventListener("pointermove", ev => {
+      const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * (W / r.width);
+      const dd = days.find(d => px < x(d.b)) || days[days.length-1], st = stats(dd.T);
+      band.setAttribute("x", x(dd.a)); band.setAttribute("width", x(dd.b) - x(dd.a)); band.setAttribute("visibility","visible");
+      mark.setAttribute("cx", mid(dd)); mark.setAttribute("cy", y(dd.end)); mark.setAttribute("visibility","visible");
+      const kan = Object.keys(KANAL).map(k => [k, dd.T.filter(t => kanalOf(t) === k)]).filter(([, l]) => l.length);
+      tip.innerHTML = `<b>${new Date(dd.a).toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit"})}</b>
+        <div><span>G/V am Tag</span><span class="num ${cls(dd.net)}">${money(dd.net, cur, true)}</span></div>
+        <div><span>Trades</span><span class="num">${dd.T.length ? `${dd.T.length} (${st.w} G · ${st.l} V)` : "keine"}</span></div>
+        ${kan.map(([k, l]) => { const v = l.reduce((a, t) => a + t.gv, 0); return `<div><span>${esc(KANAL[k])}</span><span class="num ${cls(v)}">${money(v, cur, true)}</span></div>`; }).join("")}
+        <div><span>Kontostand Tagesende</span><span class="num">${money(dd.end, cur)}</span></div>
+        ${dd.low < Math.min(dd.open, dd.end) - 0.005 ? `<div><span>Tief am Tag</span><span class="num">${money(dd.low, cur)}</span></div>` : ""}`;
+      tip.hidden = false;
+      const br = box.getBoundingClientRect(); let left = ev.clientX - br.left + 14;
+      if(left + tip.offsetWidth > br.width - 8) left = ev.clientX - br.left - tip.offsetWidth - 14;
+      tip.style.left = left + "px"; tip.style.top = (ev.clientY - br.top - 20) + "px";
+    });
+    hit.addEventListener("pointerleave", () => { tip.hidden = true; band.setAttribute("visibility","hidden"); mark.setAttribute("visibility","hidden"); });
+  }
+
+  // Quellen des Wochenrückblicks: Kopierer je Kanal + gesamt, danach jeder Bot
+  function wkSources(){
+    const s = [];
+    if(COP){
+      Object.keys(KANAL).forEach(k => s.push({id: "copier", k, name: KANAL[k], cur: COP.waehrung, color: COP_COLOR, sub: true}));
+      s.push({id: "copier", name: "Signal-Kopierer", cur: COP.waehrung, color: COP_COLOR, total: true});
+    }
+    BOTS.forEach(b => s.push({id: b.bot_id, name: b.name, cur: b.waehrung, color: b.color}));
+    return s;
+  }
+  const wkTrades = (src, T) => T.filter(t => t.bot_id === src.id && (!src.k || kanalOf(t) === src.k));
+  function wkRange(off){ const a = wkMonday(off), b = new Date(a); b.setDate(b.getDate() + 7); return [a, b]; }
+  const inRange = (T, a, b) => T.filter(t => { const d = new Date(t.geschlossen); return d >= a && d < b; });
+
+  function renderWeek(){
+    const [m0, m1] = wkRange(wkOff), day0 = dayISO(m0);
+    document.getElementById("wk-cur").textContent = `KW ${kwNr(m0)}`;
+    document.getElementById("wk-tag").textContent = `${fdm(m0)}–${fdm(new Date(m1 - 864e5))}${wkOff === 0 ? " · laufende Woche" : ""}`;
+    document.getElementById("wk-next").disabled = wkOff >= 0;
+    document.getElementById("wk-prev").disabled = wkOff <= -WK_MAX;
+    const W = inRange(WK_TR, m0, m1);
+    const rows = wkSources().map(s => { const T = wkTrades(s, W), st = stats(T), bal = balBefore(s.id, day0); return {s, T, st, bal, p: bal ? st.net / bal * 100 : null}; })
+      .filter(r => !(r.s.sub && !r.T.length));   // Kanal ohne Trades in der Woche ausblenden
+    const main = rows.filter(r => !r.s.sub);
+    // Kacheln: Kopierer, Bots zusammen, bester + schlechtester Trade (in % vom jeweiligen Konto, damit € und $ vergleichbar sind)
+    const cop = main.find(r => r.s.total), bots = main.filter(r => !r.s.total);
+    const bNet = bots.reduce((a, r) => a + r.st.net, 0), bBal = bots.reduce((a, r) => a + (r.bal || 0), 0), bN = bots.reduce((a, r) => a + r.st.n, 0);
+    const all = main.flatMap(r => r.T.map(t => ({t, r, p: r.bal ? t.gv / r.bal * 100 : 0})));
+    const best = all.length ? all.reduce((a, x) => x.p > a.p ? x : a) : null, worst = all.length ? all.reduce((a, x) => x.p < a.p ? x : a) : null;
+    const lbl = x => `${(x.t.symbol || "").replace(/\.s$/, "")} · ${x.r.s.total ? "Kopierer " + KANAL[kanalOf(x.t)] : x.r.s.name}`;
+    const k = [
+      ["Signal-Kopierer", cop ? money(cop.st.net, cop.s.cur, true) : "–", cop ? cls(cop.st.net) : "", cop ? `${cop.p == null ? "–" : sgn(cop.p) + " %"} vom Konto · ${cop.st.n} Trades` : "keine Daten"],
+      ["Bots zusammen", bots.length ? money(bNet, bots[0].s.cur, true) : "–", cls(bNet), `${bBal ? sgn(bNet / bBal * 100, 2) + " %" : "–"} · ${bN} Trades`],
+      ["Bester Trade", best && best.t.gv > 0 ? money(best.t.gv, best.r.s.cur, true) : "–", "pos", best && best.t.gv > 0 ? `${lbl(best)} · ${sgn(best.p, 2)} %` : "kein Gewinner"],
+      ["Schlechtester Trade", worst && worst.t.gv < 0 ? money(worst.t.gv, worst.r.s.cur, true) : "–", "neg", worst && worst.t.gv < 0 ? `${lbl(worst)} · ${sgn(worst.p, 2)} %` : "kein Verlierer"],
+    ];
+    document.getElementById("wk-kpis").innerHTML = k.map(([l, v, c, s]) => `<div><div class="lbl">${l}</div><div class="big num ${c}">${v}</div><div class="sub">${esc(s)}</div></div>`).join("");
+    const tb = (t, cur) => t ? `<span class="${cls(t.gv)}" title="${esc((t.symbol || "").replace(/\.s$/, ""))}">${money(t.gv, cur, true)}</span>` : "–";
+    document.getElementById("wk-rows").innerHTML = rows.map(r => { const s = r.st, n = s.n; return `<tr class="${r.s.total ? "tot" : ""}">
+      <td class="${r.s.sub ? "sub1" : ""}"><div class="bot-name">${r.s.sub ? "" : `<span class="sw" style="background:var(${r.s.color})"></span>`}${esc(r.s.sub ? "↳ " + r.s.name : r.s.name)}</div></td>
+      <td class="num" data-label="Trades"><span>${n}${s.sig ? ` <span class="muted">(${s.sig} Sig.)</span>` : ""}</span></td>
+      <td class="num" data-label="G / V / BE"><span>${n ? `${s.w} / ${s.l} / ${s.be}` : "–"}</span></td>
+      <td class="num" data-label="Winrate"><span>${s.wr == null ? "–" : pct(s.wr)}</span></td>
+      <td class="num ${cls(s.net)}" data-label="G/V"><span>${n ? money(s.net, r.s.cur, true) : "–"}</span></td>
+      <td class="num ${r.p == null ? "" : cls(r.p)}" data-label="% vom Konto"><span>${n && r.p != null ? sgn(r.p, 2) + " %" : "–"}</span></td>
+      <td class="num ${s.avgR == null ? "" : cls(s.avgR)}" data-label="Ø R"><span>${fmtR(s.avgR)}</span></td>
+      <td class="num" data-label="Bester / Schlechtester"><span>${n ? tb(s.best, r.s.cur) + " / " + tb(s.worst, r.s.cur) : "–"}</span></td>
+      <td class="num" data-label="Verlustserie"><span>${n ? s.serie : "–"}</span></td>
+      <td class="wk-m">${n ? `${n} ${n === 1 ? "Trade" : "Trades"} · ${s.w}/${s.l}/${s.be} · Winrate ${s.wr == null ? "–" : pct(s.wr)} · Ø ${fmtR(s.avgR)} · Serie ${s.serie}` : "keine Trades"}</td></tr>`; }).join("") || `<tr><td colspan="9" class="muted">Keine Daten.</td></tr>`;
+    // Diagramme: Tage der Woche und die letzten 8 Wochen, je Konto in % vom Kontostand zu Wochenbeginn
+    const groups = main.map(r => ({name: r.s.name, color: r.s.color, src: r.s}));
+    const legend = groups.map(g => `<span><span class="sw" style="background:var(${g.color})"></span>${esc(g.name)}</span>`).join("");
+    document.getElementById("wk-legend").innerHTML = legend; document.getElementById("wk-legend2").innerHTML = legend;
+    const days = [...Array(7)].map((_, i) => { const a = new Date(m0); a.setDate(a.getDate() + i); const b = new Date(a); b.setDate(b.getDate() + 1); return [a, b]; });
+    groupBars("wk-days", days.map(([a]) => ({label: a.toLocaleDateString("de-DE",{weekday:"short"}), title: a.toLocaleDateString("de-DE",{weekday:"long", day:"2-digit", month:"2-digit"}), active: dayISO(a) === dayISO(new Date())})),
+      groups, (ci, gi) => { const r = main[gi]; const T = inRange(r.T, ...days[ci]); return T.length && r.bal ? T.reduce((a, t) => a + t.gv, 0) / r.bal * 100 : null; });
+    const weeks = [...Array(WK_MAX + 1)].map((_, i) => i - WK_MAX);
+    groupBars("wk-trend", weeks.map(o => ({label: "KW " + kwNr(wkMonday(o)), title: "KW " + kwNr(wkMonday(o)), active: o === wkOff})),
+      groups, (ci, gi) => { const [a, b] = wkRange(weeks[ci]), T = inRange(wkTrades(groups[gi].src, WK_TR), a, b), bal = balBefore(groups[gi].src.id, dayISO(a));
+        return T.length && bal ? T.reduce((s, t) => s + t.gv, 0) / bal * 100 : null; },
+      ci => { wkOff = weeks[ci]; renderWeek(); });
+  }
+
+  // Gruppierte Balken um die Nulllinie (Werte in %); onClick(ci) macht Spalten anklickbar
+  function groupBars(id, cats, groups, val, onClick){
+    const svg = document.getElementById(id); if(!svg) return; svg.innerHTML = "";
+    const W = svg.clientWidth || 500, H = 170, m = {l:50, r:4, t:8, b:22};
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const vals = []; cats.forEach((c, ci) => groups.forEach((g, gi) => { const v = val(ci, gi); if(v != null) vals.push(v); }));
+    const mx = Math.max(1, ...vals.map(Math.abs)) * 1.1;
+    const y = v => m.t + (mx - v) / (2 * mx) * (H - m.t - m.b);
+    const step = niceStep(mx * 0.8);
+    [step, 0, -step].forEach(t => {
+      svg.appendChild(el("line",{x1:m.l,x2:W-m.r,y1:y(t),y2:y(t),stroke:cssVar(t === 0 ? "--line" : "--grid")}));
+      const tx = el("text",{x:m.l-8,y:y(t)+4,"text-anchor":"end","font-size":11,fill:cssVar("--ink-3"),"font-family":"JetBrains Mono, monospace"});
+      tx.textContent = sgn(t, step < 1 ? 1 : 0) + " %"; svg.appendChild(tx);
+    });
+    const cw = (W - m.l - m.r) / cats.length, gw = Math.max(3, Math.min(16, (cw - 8) / Math.max(1, groups.length)));
+    cats.forEach((c, ci) => {
+      const cx = m.l + ci * cw;
+      if(c.active) svg.appendChild(el("rect",{x:cx+1,y:m.t,width:cw-2,height:H-m.t-m.b,rx:6,fill:cssVar("--panel-2")}));
+      const x0 = cx + (cw - gw * groups.length) / 2;
+      groups.forEach((g, gi) => {
+        const v = val(ci, gi); if(v == null) return;
+        const r = el("rect",{x:x0+gi*gw+0.5,y:v >= 0 ? y(v) : y(0),width:Math.max(2,gw-1.5),height:Math.max(1.5,Math.abs(y(v)-y(0))),rx:2,fill:cssVar(g.color)});
+        const t = el("title",{}); t.textContent = `${c.title} · ${g.name}: ${sgn(v, 2)} %`; r.appendChild(t); svg.appendChild(r);
+      });
+      const tx = el("text",{x:cx+cw/2,y:H-6,"text-anchor":"middle","font-size":11,fill:cssVar(c.active ? "--ink" : "--ink-3"),"font-weight":c.active ? 650 : 400});
+      tx.textContent = c.label; svg.appendChild(tx);
+      if(onClick){
+        const hit = el("rect",{x:cx,y:0,width:cw,height:H,fill:"transparent",style:"cursor:pointer"});
+        const t = el("title",{}); t.textContent = c.title + " anzeigen"; hit.appendChild(t);
+        hit.addEventListener("click", () => onClick(ci)); svg.appendChild(hit);
+      }
+    });
+  }
+  document.getElementById("wk-prev").addEventListener("click", () => { wkOff = Math.max(-WK_MAX, wkOff - 1); renderWeek(); });
+  document.getElementById("wk-next").addEventListener("click", () => { wkOff = Math.min(0, wkOff + 1); renderWeek(); });
+  document.getElementById("wk-cur").addEventListener("click", () => { wkOff = 0; renderWeek(); });
+
+  function renderBots(){ renderTable(); renderDetail(); renderChart(); renderBotSummary(); renderPositions(); renderLegs(); renderGates(); renderCopier(); renderWeek(); }
+
+  function renderTable(){
+    const body = document.getElementById("bots");
+    if(!BOTS.length){ body.innerHTML = `<tr><td colspan="10" class="muted">Noch keine Bot-Meldung.</td></tr>`; return; }
+    body.innerHTML = BOTS.map(b => {
+      const [c,l] = botState(b);
+      return `<tr data-id="${esc(b.bot_id)}" tabindex="0" aria-selected="${b.bot_id===selected}">
+        <td><div class="bot-name"><span class="sw" style="background:var(${b.color})"></span><div>${esc(b.name)}<div class="bot-meta">${esc(b.broker||"")} · ${b.is_demo ? "Demo" : "Live"} · ${esc(b.konto||"")}</div></div></div></td>
+        <td><span class="pill ${c}">${l}</span></td>
+        <td class="num" data-label="Kontostand">${money(b.kontostand, b.waehrung)}</td>
+        <td class="num ${cls(gvOffen(b)||0)}" data-label="G/V offen" title="${b.offene_positionen ?? 0} offene Positionen">${gvOffen(b) == null ? "–" : money(gvOffen(b), b.waehrung, true)}</td>
+        <td class="num ${cls(b.gv_gesamt||0)}" data-label="G/V gesamt">${money(b.gv_gesamt, b.waehrung, true)}</td>
+        <td class="num" data-label="Trades">${b.trades ?? 0}</td>
+        <td class="num" data-label="Winrate">${b.winrate == null ? "–" : pct(b.winrate)}</td>
+        <td class="num ${b.avg_crv == null ? "" : cls(b.avg_crv)}" data-label="Ø CRV" title="Ø Ergebnis je Trade in Vielfachen des Risikos (G/V ÷ Risiko)">${b.avg_crv == null ? "–" : (b.avg_crv>0?"+":b.avg_crv<0?"−":"") + dec(Math.abs(b.avg_crv)) + " R"}</td>
+        <td class="num" data-label="Profit-Faktor">${dec(b.profit_faktor)}</td>
+        <td class="num ${b.max_dd_pct ? "neg" : ""}" data-label="Max. DD">${b.max_dd_pct ? "−" + pct(b.max_dd_pct) : "0 %"}</td>
+      </tr>`;
+    }).join("");
+  }
+
+  // Prop-Firm-Ampel: verbrauchter Anteil von Tages-/Gesamtlimit (Grenzen liefert das Melde-Skript)
+  const LIMIT_WARN = 50, LIMIT_BAD = 80;
+  function propLimits(b){
+    if(!b.regel || b.tages_start == null || b.tages_boden == null || b.gesamt_boden == null) return null;
+    const eq = b.equity ?? b.kontostand;
+    const dayLimit = b.tages_start - b.tages_boden, totLimit = b.startkapital - b.gesamt_boden;
+    const day = {used: Math.max(0, b.tages_start - eq), limit: dayLimit, buffer: eq - b.tages_boden};
+    const tot = {used: Math.max(0, b.startkapital - eq), limit: totLimit, buffer: eq - b.gesamt_boden};
+    day.pct = dayLimit > 0 ? day.used / dayLimit * 100 : 0; tot.pct = totLimit > 0 ? tot.used / totLimit * 100 : 0;
+    return {day, tot, worst: Math.max(day.pct, tot.pct)};
+  }
+  const limitState = p => p >= LIMIT_BAD ? "bad" : p >= LIMIT_WARN ? "warn" : "ok";
+  function meterHTML(label, m, cur){
+    const st = limitState(m.pct);
+    return `<div class="meter ${st === "ok" ? "" : st}">
+      <div class="row"><span>${label}</span><span class="num">${pct(Math.min(m.pct, 999))}</span></div>
+      <div class="bar"><i style="width:${Math.min(100, m.pct).toFixed(1)}%"></i></div>
+      <div class="hint">Limit ${money(m.limit, cur)} · Puffer ${money(m.buffer, cur)}</div></div>`;
+  }
+
+  function renderDetail(){
+    const el = document.getElementById("detail");
+    const b = BOTS.find(x => x.bot_id === selected);
+    if(!b){ el.innerHTML = `<div class="muted">Kein Bot ausgewählt.</div>`; return; }
+    const [c,l] = botState(b);
+    const rendite = b.startkapital ? (b.kontostand - b.startkapital) / b.startkapital * 100 : null;
+    const last = TRADES.filter(t => t.bot_id === b.bot_id).slice(0,5);
+    el.innerHTML = `
+      <div><div class="lbl">Ausgewählt</div><div style="font-weight:650;margin-top:3px">${esc(b.name)}</div>
+      <div style="margin-top:6px"><span class="pill ${c}">${l}</span> <span class="bot-meta">letzte Meldung ${ago(b.zuletzt_gemeldet)}</span></div></div>
+      <div class="kv"><span>Startkapital</span><span class="num">${money(b.startkapital, b.waehrung)}</span></div>
+      <div class="kv"><span>Rendite gesamt</span><span class="num ${cls(rendite||0)}">${rendite == null ? "–" : (rendite>0?"+":"") + pct(rendite)}</span></div>
+      <div class="kv"><span>Equity</span><span class="num">${money(b.equity, b.waehrung)}</span></div>
+      <div class="kv"><span>Offene Positionen</span><span class="num">${b.offene_positionen ?? 0}</span></div>
+      <div class="kv"><span>G/V offen</span><span class="num ${cls(gvOffen(b)||0)}">${gvOffen(b) == null ? "–" : money(gvOffen(b), b.waehrung, true)}</span></div>
+      <div class="kv"><span>G/V 30 Tage</span><span class="num ${cls(b.gv_30t||0)}">${money(b.gv_30t, b.waehrung, true)}</span></div>
+      ${betriebHTML(b)}
+      ${(() => { const L = propLimits(b); return L ? `<div style="display:grid;gap:10px"><div class="lbl">${esc(b.regel)} · Verlustgrenzen</div>
+        ${meterHTML("Heute verbraucht", L.day, b.waehrung)}${meterHTML("Gesamt verbraucht", L.tot, b.waehrung)}
+        <div class="hint" style="font-size:11.5px;color:var(--ink-3)">Heute = ab Mitternacht (Prag), inkl. offener Positionen. Minütliche Momentaufnahme, kein Echtzeit-Schutz.</div></div>` : ""; })()}
+      <div><div class="lbl" style="margin-bottom:4px">Letzte Trades</div>
+      ${last.length ? `<ul class="list">${last.map(t => `<li><span>${esc(t.symbol)} <span class="muted">${t.richtung === "long" ? "▲" : "▼"}</span></span><span class="num ${cls(t.gv)}">${money(t.gv, b.waehrung, true)}</span></li>`).join("")}</ul>`
+                    : `<div class="muted" style="font-size:13px">Noch keine abgeschlossenen Trades.</div>`}</div>`;
+  }
+
+  // G/V der offenen Positionen = Equity − Kontostand (beides vom Melde-Skript, minütlich)
+  function gvOffen(b){ return b.equity == null || b.kontostand == null ? null : Math.round((b.equity - b.kontostand) * 100) / 100; }
+  // Kurzüberblick auf der Startseite (Bots: G/V gesamt + offen, YouTube: Aufrufe + Abos)
+  function renderStart(){
+    const set = (id, txt, c) => { const el = document.getElementById(id); el.textContent = txt; if(c !== undefined) el.className = "big num " + c; };
+    if(BOTS.length){
+      const cur = BOTS[0].waehrung, gv = BOTS.reduce((a,b) => a + (b.gv_gesamt || 0), 0), op = BOTS.reduce((a,b) => a + (gvOffen(b) || 0), 0);
+      if(COP){
+        set("s2-cop", money(COP.kontostand, COP.waehrung), "");
+        document.getElementById("s2-cop-sub").textContent = `Woche ${money(netSince(COP_TR, wkMonday(0)), COP.waehrung, true)} · ${copLive() ? "läuft" : "kein Lebenszeichen"}`;
+      }
+      set("s2-gv", money(gv, cur, true), cls(gv)); document.getElementById("s2-gv-sub").textContent = `${BOTS.length} Bots · abgeschlossene Trades`;
+      set("s2-open", money(op, cur, true), cls(op)); document.getElementById("s2-open-sub").textContent = `${BOTS.reduce((a,b) => a + (b.offene_positionen || 0), 0)} offene Positionen`;
+    }
+    if(YT && YT.length){
+      set("s2-views", intDE(YT.reduce((a,c) => a + (c.aufrufe || 0), 0)), "");
+      document.getElementById("s2-views-sub").textContent = `${intDE(YT.reduce((a,c) => a + (c.likes || 0), 0))} Likes`;
+      set("s2-abos", intDE(YT.reduce((a,c) => a + (c.abos || 0), 0)), "");
+      document.getElementById("s2-abos-sub").textContent = `${YT.length} Kanäle`;
+    }
+  }
+  function renderBotSummary(){
+    // Trading-Kacheln zeigen nur den Eigenkapital-Bot
+    const e = BOTS.find(b => b.bot_id === "equity"), cur = e && e.waehrung;
+    document.getElementById("s-bots").textContent = e ? money(e.kontostand, cur) : "–";
+    const botTr = WK_TR.filter(t => t.bot_id === "equity");
+    document.getElementById("s-bots-sub").textContent = e ? `Heute ${money(netSince(botTr, today0()), cur, true)} · Woche ${money(netSince(botTr, wkMonday(0)), cur, true)} · offen ${money(gvOffen(e) || 0, cur, true)}` : "noch keine Meldung";
+    renderCopSummary();
+    // Mini-Kurve: Kontostand je Tag, letzte 30 Tage
+    const from = new Date(Date.now() - 30*864e5).toISOString().slice(0,10);
+    spark("sp-bots", EQUITY.filter(r => r.bot_id === "equity" && r.tag >= from).sort((a,b) => a.tag < b.tag ? -1 : 1).map(r => r.kontostand || 0), "line");
+    const pnl = e ? e.gv_30t || 0 : 0;
+    const el = document.getElementById("s-pnl"); el.textContent = e ? money(pnl, cur, true) : "–"; el.className = "big num " + cls(pnl);
+    const since = Date.now() - 30*864e5, eqTr = TRADES.filter(t => t.bot_id === "equity");
+    const n = eqTr.filter(t => new Date(t.geschlossen) >= since).length;
+    document.getElementById("s-pnl-sub").textContent = `${n} Trades`;
+    // Mini-Kurve: kumulierter G/V der letzten 30 Tage (Tagesschritte)
+    const cum = []; let run = 0;
+    for(let i = 29; i >= 0; i--){
+      const d0 = new Date(Date.now() - i*864e5).toISOString().slice(0,10);
+      run += eqTr.filter(t => String(t.geschlossen).slice(0,10) === d0).reduce((a,t) => a + (t.gv || 0), 0);
+      cum.push(run);
+    }
+    spark("sp-pnl", n ? cum : [], "line");
+    renderStart();
+    renderStatus();
+  }
+
+  // Mini-Kurve ohne Achsen: "line" = Linie mit Fläche, "bars" = Balken um die Nulllinie
+  function spark(id, vals, kind){
+    const svg = document.getElementById(id); if(!svg) return; svg.innerHTML = "";
+    const W = svg.clientWidth || 200, H = 30;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    if(!vals || !vals.length){
+      svg.appendChild(el("line",{x1:0,x2:W,y1:H/2,y2:H/2,stroke:cssVar("--line"),"stroke-dasharray":"3 4"})); return;
+    }
+    if(kind === "bars"){
+      const mx = Math.max(...vals.map(Math.abs)) || 1, bw = W / vals.length;
+      svg.appendChild(el("line",{x1:0,x2:W,y1:H/2,y2:H/2,stroke:cssVar("--line")}));
+      vals.forEach((v,i) => { const h = Math.max(1, Math.abs(v)/mx*(H/2-1));
+        svg.appendChild(el("rect",{x:i*bw+1,y:v>=0?H/2-h:H/2,width:Math.max(1,bw-2),height:h,rx:1.5,fill:cssVar(v>=0?"--good":"--bad")})); });
+      return;
+    }
+    const lo = Math.min(...vals), hi = Math.max(...vals), span = (hi - lo) || 1;
+    const x = i => vals.length === 1 ? W/2 : i/(vals.length-1)*W, y = v => hi === lo ? H/2 : 2 + (hi - v)/span*(H-4);
+    const col = cssVar(vals[vals.length-1] >= vals[0] ? "--good" : "--bad");
+    const d = vals.map((v,i) => (i?"L":"M") + x(i).toFixed(1) + " " + y(v).toFixed(1)).join(" ");
+    if(vals.length > 1) svg.appendChild(el("path",{d: d + ` L ${W} ${H} L 0 ${H} Z`, fill:col, opacity:.12}));
+    svg.appendChild(el("path",{d,fill:"none",stroke:col,"stroke-width":1.6,"stroke-linejoin":"round"}));
+    svg.appendChild(el("circle",{cx:x(vals.length-1),cy:y(vals[vals.length-1]),r:2.5,fill:col}));
+  }
+
+  // Verlauf: G/V seit Start (Kontostand − Startkapital) je Broker-Handelstag, eine Achse
+  const svgNS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs){ const e = document.createElementNS(svgNS, tag); for(const k in attrs) e.setAttribute(k, attrs[k]); return e; }
+
+  function renderChart(){
+    const svg = document.getElementById("eq"); svg.innerHTML = "";
+    const W = svg.clientWidth || 700, H = 240, m = {l:70, r:14, t:8, b:24};
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const from = new Date(Date.now() - range*864e5).toISOString().slice(0,10);
+    const rows = EQUITY.filter(r => r.tag >= from);
+    const days = [...new Set(rows.map(r => r.tag))].sort();
+    const legend = document.getElementById("eq-legend");
+    legend.innerHTML = `<span style="color:var(--ink-3)">G/V seit Start</span>` +
+      BOTS.map(b => `<span><span class="sw" style="background:var(${b.color})"></span>${esc(b.name)}</span>`).join("");
+    if(!days.length){
+      const tx = el("text",{x:W/2,y:H/2,"text-anchor":"middle","font-size":13,fill:cssVar("--ink-3")});
+      tx.textContent = "Noch keine Verlaufsdaten"; svg.appendChild(tx); return;
+    }
+    const cur = BOTS[0] && BOTS[0].waehrung;
+    const series = BOTS.map(b => ({b, pts: rows.filter(r => r.bot_id === b.bot_id)
+      .map(r => ({i: days.indexOf(r.tag), tag: r.tag, v: r.kontostand - (b.startkapital || 0)}))}));
+    let lo = 0, hi = 0; series.forEach(s => s.pts.forEach(p => { lo = Math.min(lo,p.v); hi = Math.max(hi,p.v); }));
+    const pad = (hi-lo)*0.08 || 10; lo -= pad; hi += pad;
+    const x = i => days.length === 1 ? (m.l + W - m.r) / 2 : m.l + i/(days.length-1) * (W-m.l-m.r);
+    const y = v => m.t + (hi-v)/(hi-lo) * (H-m.t-m.b);
+    const step = niceStep((hi-lo)/4);
+    for(let t = Math.ceil(lo/step)*step; t <= hi; t += step){
+      svg.appendChild(el("line",{x1:m.l,x2:W-m.r,y1:y(t),y2:y(t),stroke:cssVar(Math.abs(t)<1e-9?"--line":"--grid"),"stroke-width":Math.abs(t)<1e-9?1.5:1}));
+      const tx = el("text",{x:m.l-8,y:y(t)+4,"text-anchor":"end","font-size":11,fill:cssVar("--ink-3"),"font-family":"JetBrains Mono, monospace"});
+      tx.textContent = money(t, cur, true); svg.appendChild(tx);
+    }
+    const fmtDay = d => new Date(d + "T12:00:00").toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"});
+    const ticks = days.length === 1 ? [0] : [0, Math.floor((days.length-1)/2), days.length-1];
+    [...new Set(ticks)].forEach((i,k,arr) => {
+      const tx = el("text",{x:x(i),y:H-6,"text-anchor":arr.length===1?"middle":k===0?"start":k===arr.length-1?"end":"middle","font-size":11,fill:cssVar("--ink-3")});
+      tx.textContent = fmtDay(days[i]); svg.appendChild(tx);
+    });
+    series.forEach(s => {
+      if(!s.pts.length) return;
+      const sel = s.b.bot_id === selected;
+      const d = s.pts.map((p,i) => (i?"L":"M") + x(p.i).toFixed(1) + " " + y(p.v).toFixed(1)).join(" ");
+      if(sel && s.pts.length > 1){
+        const first = s.pts[0], last = s.pts[s.pts.length-1];
+        svg.appendChild(el("path",{d: d + ` L ${x(last.i)} ${y(0)} L ${x(first.i)} ${y(0)} Z`, fill:cssVar(s.b.color), opacity:.08}));
+      }
+      svg.appendChild(el("path",{d,fill:"none",stroke:cssVar(s.b.color),"stroke-width":sel?2.5:1.5,opacity:sel?1:.45,"stroke-linejoin":"round"}));
+      const last = s.pts[s.pts.length-1];
+      svg.appendChild(el("circle",{cx:x(last.i),cy:y(last.v),r:sel?4.5:3,fill:cssVar(s.b.color),stroke:cssVar("--panel"),"stroke-width":2}));
+    });
+    const cross = el("line",{y1:m.t,y2:H-m.b,stroke:cssVar("--ink-3"),"stroke-dasharray":"3 3",visibility:"hidden"});
+    svg.appendChild(cross);
+    const hit = el("rect",{x:m.l,y:m.t,width:W-m.l-m.r,height:H-m.t-m.b,fill:"transparent"});
+    svg.appendChild(hit);
+    const tip = document.getElementById("eq-tip"), box = document.getElementById("eq-box");
+    hit.addEventListener("pointermove", ev => {
+      const r = svg.getBoundingClientRect(); const px = (ev.clientX - r.left) * (W / r.width);
+      const i = days.length === 1 ? 0 : Math.max(0, Math.min(days.length-1, Math.round((px-m.l)/(W-m.l-m.r)*(days.length-1))));
+      cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility","visible");
+      tip.innerHTML = `<b>${fmtDay(days[i])}</b>` + series.map(s => {
+        const p = s.pts.find(q => q.i === i); if(!p) return "";
+        return `<div><span><span class="sw" style="display:inline-block;background:var(${s.b.color});margin-right:6px"></span>${esc(s.b.name)}</span><span class="num ${cls(p.v)}">${money(p.v, s.b.waehrung, true)}</span></div>`;
+      }).join("");
+      tip.hidden = false;
+      const br = box.getBoundingClientRect(); let left = ev.clientX - br.left + 14;
+      if(left + tip.offsetWidth > br.width - 8) left = ev.clientX - br.left - tip.offsetWidth - 14;
+      tip.style.left = left + "px"; tip.style.top = (ev.clientY - br.top - 20) + "px";
+    });
+    hit.addEventListener("pointerleave", () => { tip.hidden = true; cross.setAttribute("visibility","hidden"); });
+  }
+  function niceStep(raw){ const p = Math.pow(10, Math.floor(Math.log10(raw))); const f = raw/p; return (f<1.5?1:f<3?2:f<7?5:10)*p; }
+
+  // ---------- Eigenes Trading (Zusammenfassung, die das Journal selbst schreibt) ----------
+  // journal_data.cockpitSummary = Kennzahlen aus calcMetrics() des Journals -> garantiert gleiche Zahlen.
+  let OWN = null;
+  const usd = (v, signed) => money(v, "USD", signed);
+  async function loadOwn(){
+    try{
+      const rows = await sb("journal_data?select=value&key=eq.cockpitSummary");
+      OWN = rows.length ? rows[0].value : null;
+    }catch(e){ OWN = null; document.getElementById("own-kpis").innerHTML = `<div class="err">Journal-Zahlen konnten nicht geladen werden (${esc(e.message)}).</div>`; }
+    renderOwn(); renderJournal(); renderStatus();
+  }
+  function renderOwn(){
+    const kp = document.getElementById("own-kpis"), svg = document.getElementById("own-bars");
+    if(!OWN){ kp.innerHTML = `<div class="muted" style="grid-column:1/-1">Noch keine Zahlen – öffne einmal das Journal, dann erscheinen sie hier.</div>`; svg.innerHTML = ""; return; }
+    document.getElementById("own-stand").textContent = "Stand " + new Date(OWN.updated_at).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+    const d = OWN.d30, a = OWN.all;
+    const r = v => (v>0?"+":v<0?"−":"") + dec(Math.abs(v)) + " R";
+    const k = [
+      ["G/V 30 T", usd(d.net, true), cls(d.net)], ["Trades 30 T", String(d.trades), ""], ["Winrate 30 T", pct(d.winRate), ""],
+      ["Ø CRV 30 T", r(d.avgCRV), cls(d.avgCRV)], ["Max. DD 30 T", usd(d.maxDD), d.maxDD < 0 ? "neg" : ""], ["Profit-Faktor 30 T", dec(d.pf), ""],
+      ["G/V gesamt", usd(a.net, true), cls(a.net)], ["Trades gesamt", String(a.trades), ""], ["Winrate gesamt", pct(a.winRate), ""],
+    ];
+    kp.innerHTML = k.map(([l,v,c]) => `<div><div class="lbl">${l}</div><div class="big num ${c}">${v}</div></div>`).join("");
+    svg.innerHTML = "";
+    const weeks = OWN.weeks || [], vals = weeks.map(w => w.net), N = weeks.length;
+    if(!N) return;
+    const W = svg.clientWidth || 500, H = 150, m = {l:70,r:6,t:6,b:22};
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const mx = (Math.max(...vals.map(Math.abs)) || 1) * 1.1;
+    const y = v => m.t + (mx - v)/(2*mx) * (H-m.t-m.b);
+    const bw = (W-m.l-m.r)/N;
+    const step = niceStep(mx*0.8);
+    [step, 0, -step].forEach(t => {
+      svg.appendChild(el("line",{x1:m.l,x2:W-m.r,y1:y(t),y2:y(t),stroke:cssVar(t===0?"--line":"--grid")}));
+      const tx = el("text",{x:m.l-8,y:y(t)+4,"text-anchor":"end","font-size":11,fill:cssVar("--ink-3"),"font-family":"JetBrains Mono, monospace"}); tx.textContent = usd(t, true); svg.appendChild(tx);
+    });
+    const kw = iso => { const d = new Date(iso+"T12:00:00"); d.setDate(d.getDate()+3); const y1 = new Date(d.getFullYear(),0,4); return 1 + Math.round(((d-y1)/864e5 - 3 + ((y1.getDay()+6)%7))/7); };
+    weeks.forEach((w,i) => {
+      const v = w.net, x0 = m.l + i*bw + 2, bwid = Math.max(2, bw-4), top = v>=0 ? y(v) : y(0), h = Math.abs(y(v)-y(0));
+      const rect = el("rect",{x:x0,y:top,width:bwid,height:Math.max(1,h),rx:3,fill:cssVar(v>=0?"--good":"--bad")});
+      const t = el("title",{}); t.textContent = `KW ${kw(w.week)}: ${usd(v, true)}`; rect.appendChild(t); svg.appendChild(rect);
+      if(i%3===0 || i===N-1){ const tx = el("text",{x:x0+bwid/2,y:H-6,"text-anchor":"middle","font-size":11,fill:cssVar("--ink-3")}); tx.textContent = "KW " + kw(w.week); svg.appendChild(tx); }
+    });
+  }
+  function renderJournal(){
+    const list = document.getElementById("jour-list");
+    if(!OWN || !(OWN.last||[]).length){ list.innerHTML = `<li class="muted">Noch keine Einträge.</li>`; return; }
+    list.innerHTML = OWN.last.map(t => `<li><span>${esc(t.symbol||"")} <span class="muted">${t.direction && String(t.direction).toLowerCase().startsWith("s") ? "▼" : "▲"} ${esc(new Date(t.date+"T12:00:00").toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"}))}</span></span><span class="num ${cls(t.net)}">${usd(t.net, true)}</span></li>`).join("");
+  }
+
+  // ---------- YouTube ----------
+  const intDE = v => v == null ? "–" : Number(v).toLocaleString("de-DE");
+  let YT = null, PIPES = [];
+  // Pipeline-Status je Projekt (bewertet vom Melde-Skript; zusätzlich rot, wenn die Meldung selbst veraltet ist)
+  const dt = ts => new Date(ts).toLocaleString("de-DE", {weekday:"short", day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"});
+  function pipeState(p){ return hoursSince(p.zuletzt_gemeldet) >= STALE_HOURS ? "bad" : (p.zustand || ""); }
+  function renderPipe(box, p){
+    const el = box.querySelector(".pipe"); if(!el) return;
+    if(!p){ el.hidden = true; return; }
+    const st = pipeState(p), i = p.info || {};
+    const text = st === "bad" && hoursSince(p.zuletzt_gemeldet) >= STALE_HOURS ? "keine Meldung vom Melde-Skript" : (p.hinweis || "");
+    const bits = [];
+    if(p.letzter_lauf) bits.push(`letzter Lauf ${ago(p.letzter_lauf)}${p.letzter_status && p.letzter_status !== "success" ? " (" + esc(p.letzter_status) + ")" : ""}`);
+    if(i.wartet_auf_freigabe) bits.push(`<b>${i.wartet_auf_freigabe}</b> warten auf Freigabe`);
+    if(i.eingeplant != null) bits.push(`${i.eingeplant} eingeplant${i.geplant_bis ? " bis " + new Date(i.geplant_bis).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"}) : ""}`);
+    if(i.naechste_veroeffentlichung) bits.push(`nächstes Video ${dt(i.naechste_veroeffentlichung)}`);
+    el.className = "pipe " + (st === "aus" ? "" : st); el.hidden = false;
+    el.innerHTML = `<i></i><div><b>Pipeline: ${esc(text)}</b>${bits.length ? `<div class="sub2">${bits.join(" · ")}</div>` : ""}</div>`;
+  }
+  function watchFmt(m){ if(m == null) return "–"; m = Number(m); return m < 60 ? Math.round(m) + " Min." : (m/60).toLocaleString("de-DE",{maximumFractionDigits:1}) + " Std."; }
+  function pctDE(p){ return Math.round(Number(p)) + " %"; }
+  async function loadYouTube(){
+    const boxes = [...document.querySelectorAll(".sec[data-projekt]")];
+    try{
+      const [chs, vids, pipes] = await Promise.all([
+        sb("yt_channels?select=*&order=sprache"),
+        sb("yt_videos?select=*&order=veroeffentlicht.desc&limit=80"),
+        sb("pipeline_status?select=*").catch(() => []),
+      ]);
+      // Nur Projekte mit eigener Kachel zählen (pausierte melden nicht mehr und sollen keine Warnung auslösen)
+      const shown = new Set(boxes.map(b => b.dataset.projekt));
+      YT = chs.filter(c => shown.has(c.projekt)); PIPES = pipes.filter(p => shown.has(p.projekt));
+      renderStart();
+      boxes.forEach(box => renderPipe(box, pipes.find(p => p.projekt === box.dataset.projekt)));
+      boxes.forEach(box => {
+        const list = chs.filter(c => c.projekt === box.dataset.projekt);
+        const grid = box.querySelector(".yt-grid");
+        if(!list.length){ grid.innerHTML = `<div class="muted">Noch keine Kanal-Meldung.</div>`; return; }
+        grid.innerHTML = list.map(c => {
+          const stale = hoursSince(c.zuletzt_gemeldet) >= STALE_HOURS;
+          const vs = vids.filter(v => v.channel_id === c.channel_id).slice(0,3);
+          const url = `https://www.youtube.com/${c.handle ? encodeURI(c.handle) : "channel/" + encodeURIComponent(c.channel_id)}`;
+          return `<div class="yt-row">
+            <div class="yt-info">
+              <div class="yt-head"><span>${esc(c.name)} <span class="tag muted" style="font-weight:500;font-size:11.5px">${esc(c.sprache||"")}</span></span>
+                ${stale ? `<span class="pill stop">keine Meldung</span>` : `<a class="link sm" href="${url}" target="_blank" rel="noopener">Kanal ↗</a>`}</div>
+              <div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+                <div><div class="lbl">Abos</div><div class="big num">${intDE(c.abos)}</div></div>
+                <div><div class="lbl">Aufrufe</div><div class="big num">${intDE(c.aufrufe)}</div></div>
+                <div><div class="lbl">Likes</div><div class="big num">${c.likes == null ? "–" : intDE(c.likes)}</div></div>
+                <div><div class="lbl" title="Geschätzte Wiedergabezeit der letzten 28 Tage (YouTube Analytics, 1–3 Tage verzögert)">Watchtime 28 T.</div><div class="big num">${watchFmt(c.watch_min_28t)}</div>
+                  ${c.avg_view_pct != null ? `<div class="muted" style="font-size:11.5px">Ø ${pctDE(c.avg_view_pct)} angesehen</div>` : ""}</div>
+              </div>
+              <div class="muted" style="font-size:12px">${intDE(c.videos)} Videos · Stand ${ago(c.zuletzt_gemeldet)}${c.analytics_stand ? ` · Watchtime ${ago(c.analytics_stand)}` : ""}</div>
+            </div>
+            <div class="yt-vids">${vs.length ? vs.map(v => `<a class="yt-vid" href="https://www.youtube.com/watch?v=${encodeURIComponent(v.video_id)}" target="_blank" rel="noopener" title="${esc(v.titel)}">
+                <img src="https://i.ytimg.com/vi/${encodeURIComponent(v.video_id)}/mqdefault.jpg" alt="" loading="lazy">
+                <span class="vt">${esc(v.titel)}</span>
+                <span class="vm num">${v.veroeffentlicht ? new Date(v.veroeffentlicht).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"}) + " · " : ""}${intDE(v.aufrufe)} Aufr. · ${intDE(v.likes || 0)} ♥${v.avg_view_pct != null ? " · Ø " + pctDE(v.avg_view_pct) : ""}${v.watch_min != null ? " · " + watchFmt(v.watch_min) : ""}</span>
+              </a>`).join("") : `<div class="muted" style="font-size:13px;align-self:center">Noch keine öffentlichen Videos.</div>`}</div>
+          </div>`;
+        }).join("");
+      });
+    }catch(e){
+      YT = null;
+      boxes.forEach(box => { box.querySelector(".yt-grid").innerHTML = `<div class="err">YouTube-Zahlen konnten nicht geladen werden (${esc(e.message)}).</div>`; });
+    }
+    renderStatus();
+  }
+
+  // ---------- E-Mail (Sortierung per geplanter Claude-Aufgabe, 7:00 + 17:00) ----------
+  let MAIL = [], MAIL_RUN = null;
+  const MAIL_STALE_H = 14;
+  async function loadMail(){
+    const list = document.getElementById("mail-list");
+    try{
+      const [items, runs] = await Promise.all([
+        sb("mail_items?select=*&erledigt=eq.false&order=datum.desc&limit=50"),
+        sb("mail_runs?select=*").catch(() => []),
+      ]);
+      MAIL = items; MAIL_RUN = runs[0] || null;
+      document.getElementById("mail-stand").textContent = MAIL_RUN ? "sortiert " + ago(MAIL_RUN.gelaufen) : "";
+      list.innerHTML = MAIL.length ? MAIL.map(m => `<li>
+          <input type="checkbox" data-id="${esc(m.thread_id)}" title="Als erledigt markieren" aria-label="Erledigt: ${esc(m.betreff || "")}">
+          <div class="m1"><b>${m.gmail_url ? `<a href="${esc(m.gmail_url)}" target="_blank" rel="noopener">${esc(m.betreff || "(ohne Betreff)")}</a>` : esc(m.betreff || "")}</b>
+            <span class="when num">${m.datum ? new Date(m.datum).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"}) : ""}</span></div>
+          <div class="m2">${esc(m.absender || "")}${m.zusammenfassung ? " – " + esc(m.zusammenfassung) : ""}</div></li>`).join("")
+        : `<li class="muted" style="display:block">Nichts Wichtiges offen. 🎉</li>`;
+      list.querySelectorAll("input[type=checkbox]").forEach(cb => cb.addEventListener("change", async () => {
+        cb.disabled = true;
+        try{ await sbPatch(`mail_items?thread_id=eq.${encodeURIComponent(cb.dataset.id)}`, {erledigt: true, aktualisiert: new Date().toISOString()}); loadMail(); }
+        catch(e){ cb.checked = false; cb.disabled = false; alert("Konnte nicht speichern: " + e.message); }
+      }));
+    }catch(e){
+      list.innerHTML = `<li class="err" style="display:block">E-Mails konnten nicht geladen werden (${esc(e.message)}).</li>`;
+    }
+    renderStatus();
+  }
+
+  // ---------- Aktuelles (geplante Claude-Aufgabe "nachrichten", 6:30 + 18:30, Quelle tagesschau.de-RSS) ----------
+  async function loadNews(){
+    const list = document.getElementById("news-list"), stand = document.getElementById("news-stand");
+    try{
+      const d = (await sb("news_digest?select=*&order=erstellt.desc&limit=1"))[0];
+      if(!d){ stand.textContent = ""; list.innerHTML = `<li class="muted">Noch keine Zusammenfassung – die erste kommt um 6:30 Uhr.</li>`; return; }
+      stand.textContent = (d.ausgabe === "abend" ? "Abend" : "Morgen") + " · " + ago(d.erstellt);
+      list.innerHTML = (d.punkte || []).map(p => `<li>
+          <div class="n1">${p.rubrik ? `<span class="tag muted">${esc(p.rubrik)}</span>` : ""}${/^https:\/\//.test(p.url || "") ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.titel)}</a>` : `<b>${esc(p.titel)}</b>`}</div>
+          ${p.satz ? `<div class="n2">${esc(p.satz)}</div>` : ""}</li>`).join("");
+    }catch(e){
+      list.innerHTML = `<li class="err">Nachrichten konnten nicht geladen werden (${esc(e.message)}).</li>`;
+    }
+  }
+
+  // ---------- Statuszeile (2): Ampel für Bots, YouTube, Journal ----------
+  const JOURNAL_WARN_DAYS = 7;
+  function chip(id, state, text, title){
+    const c = document.getElementById(id);
+    c.className = "chip " + state; c.innerHTML = `<i></i>${text}`; c.title = title || "";
+  }
+  function renderStatus(){
+    if(BOTS.length){
+      const bad = BOTS.filter(b => botState(b)[0] !== "run");
+      chip("st-bots", bad.length ? "bad" : "ok", bad.length ? `Bots · ${bad.length} ohne Meldung` : `Bots · ${BOTS.length}/${BOTS.length} melden sich`,
+        BOTS.map(b => `${b.name}: letzte Meldung ${ago(b.zuletzt_gemeldet)}`).join("\n"));
+    } else chip("st-bots", "", "Bots · keine Meldung");
+    if(COP){
+      const h = healthOf("copier"), live = copLive();
+      chip("st-cop", live ? "ok" : "bad", live ? "Kopierer · läuft" : "Kopierer · kein Lebenszeichen",
+        `Letzte Meldung ${ago(COP.zuletzt_gemeldet)}${h && h.herzschlag ? ", Herzschlag " + ago(h.herzschlag) : ""}`);
+    } else chip("st-cop", "", "Kopierer · keine Meldung");
+    const pipesOn = PIPES.filter(p => p.zustand !== "aus");
+    document.getElementById("st-pipe").hidden = !pipesOn.length;
+    if(pipesOn.length){
+      const rank = {bad:3, warn:2, ok:1};
+      const worst = pipesOn.reduce((a,p) => (rank[pipeState(p)]||0) > (rank[pipeState(a)]||0) ? p : a);
+      const ws = pipeState(worst);
+      chip("st-pipe", ws, ws === "ok" ? `Pipelines · ${pipesOn.length} laufen` : `Pipeline ${esc(worst.projekt)} · ${esc(worst.hinweis || "prüfen")}`,
+        PIPES.map(p => `${p.projekt}: ${p.hinweis || p.zustand}`).join("\n"));
+    }
+    if(YT && YT.length){
+      const bad = YT.filter(c => hoursSince(c.zuletzt_gemeldet) >= STALE_HOURS);
+      chip("st-yt", bad.length ? "bad" : "ok", bad.length ? `YouTube · ${bad.length} ohne Meldung` : "YouTube · meldet sich",
+        YT.map(c => `${c.name}: letzte Meldung ${ago(c.zuletzt_gemeldet)}`).join("\n"));
+    } else chip("st-yt", "", "YouTube · keine Daten");
+    if(MAIL_RUN){
+      const n = MAIL.length, old = hoursSince(MAIL_RUN.gelaufen) >= MAIL_STALE_H;
+      chip("st-mail", old ? "warn" : (n ? "warn" : "ok"), old ? `E-Mail · Sortierung seit ${ago(MAIL_RUN.gelaufen).replace("vor ","")} aus` : `E-Mail · ${n} wichtig offen`,
+        old ? "Die automatische Sortierung ist länger nicht gelaufen (Claude-App auf dem PC offen?)." : "");
+    } else chip("st-mail", "", "E-Mail · noch nicht sortiert");
+    if(OWN && OWN.updated_at){
+      const old = hoursSince(OWN.updated_at) / 24 >= JOURNAL_WARN_DAYS;
+      chip("st-jour", old ? "warn" : "ok", `Journal · Stand ${ago(OWN.updated_at)}`,
+        old ? "Das Journal wurde länger nicht geöffnet – die Zahlen unter „Eigenes Trading“ sind nicht aktuell." : "");
+    } else chip("st-jour", "warn", "Journal · noch keine Zahlen");
+  }
+
+  // ---------- Automatisch aktualisieren: alles alle 5 Min., Bots jede Minute (Melde-Skript läuft minütlich) ----------
+  const REFRESH_MIN = 5, BOTS_REFRESH_MIN = 1;
+  let lastRefresh = 0, lastBots = 0;
+  function renderAll(){ loadOwn(); loadBots(); loadYouTube(); loadRecipes(); loadMail(); loadNews(); loadProjects(); loadTodos(); loadSport(); loadLinks(); lastRefresh = lastBots = Date.now(); tick(); }
+  function tick(){
+    const m = Math.round((Date.now() - lastRefresh) / 6e4);
+    document.getElementById("st-upd").textContent = lastRefresh ? (m < 1 ? "gerade aktualisiert" : `aktualisiert vor ${m} Min.`) : "";
+  }
+  function maybeRefresh(){
+    if(document.visibilityState !== "visible" || appEl.hidden) return;
+    if(Date.now() - lastRefresh >= REFRESH_MIN*6e4) renderAll();
+    else { if(Date.now() - lastBots >= BOTS_REFRESH_MIN*6e4){ lastBots = Date.now(); loadBots(); } tick(); }
+  }
+  setInterval(maybeRefresh, 15e3);
+  document.addEventListener("visibilitychange", maybeRefresh);
+
+  // ---------- Kacheln einklappen + Reihenfolge (7), pro Gerät gemerkt ----------
+  const board = document.getElementById("board");
+  const cards = () => [...board.querySelectorAll(".sec[data-card]")];
+  const DEFAULT_ORDER = cards().map(c => c.dataset.card);
+  const lsGet = (k, d) => { try{ return JSON.parse(localStorage.getItem(k)) ?? d; }catch(e){ return d; } };
+  const lsSet = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
+  function cardOrder(){
+    const saved = lsGet("cockpit_order_v4", []).filter(id => DEFAULT_ORDER.includes(id));
+    // neue Karten (2026-10-30) auch bei gespeicherter Reihenfolge oben im Trading-Bereich einsortieren
+    ["copier", "week"].forEach(id => { if(saved.length && !saved.includes(id)){ const i = saved.indexOf("bots"); saved.splice(i < 0 ? saved.length : i, 0, id); } });
+    return [...saved, ...DEFAULT_ORDER.filter(id => !saved.includes(id))];
+  }
+  const viewOf = id => (board.querySelector(`[data-card="${id}"]`) || {}).dataset?.view;
+  // Im Trading-Bereich verschieben die Pfeile nur innerhalb des gerade sichtbaren Unterbereichs
+  const inSub = id => (board.querySelector(`[data-card="${id}"]`).dataset.sub || "").split(" ").includes(document.getElementById("app").dataset.sub);
+  const sameView = (order, id) => order.filter(x => viewOf(x) === viewOf(id) && (viewOf(id) !== "trading" || inSub(x)));
+  function applyOrder(){
+    const order = cardOrder();
+    cards().forEach(c => { c.style.order = order.indexOf(c.dataset.card); });
+    cards().forEach(c => {
+      const same = sameView(order, c.dataset.card), i = same.indexOf(c.dataset.card);
+      c.querySelector(".move.up").disabled = i === 0;
+      c.querySelector(".move.down").disabled = i === same.length - 1;
+    });
+  }
+  function redrawCharts(){ requestAnimationFrame(() => { renderChart(); renderOwn(); renderCopChart(); renderWeek(); renderBotSummary(); }); }
+  cards().forEach(c => {
+    const id = c.dataset.card, name = c.querySelector("h2").textContent.trim();
+    c.querySelector(".sec-h").insertAdjacentHTML("beforeend",
+      `<span class="ctl"><button type="button" class="icon-btn move up" aria-label="Nach oben">▲</button>` +
+      `<button type="button" class="icon-btn move down" aria-label="Nach unten">▼</button>` +
+      `<button type="button" class="icon-btn fold" aria-label="Einklappen" aria-expanded="true">▾</button></span>`);
+    const fold = c.querySelector(".fold");
+    const setFold = on => { c.classList.toggle("collapsed", on); fold.setAttribute("aria-expanded", String(!on)); fold.setAttribute("aria-label", on ? "Aufklappen" : "Einklappen"); };
+    setFold(lsGet("cockpit_collapsed", []).includes(id));
+    fold.addEventListener("click", () => {
+      const on = !c.classList.contains("collapsed"); setFold(on);
+      const set = new Set(lsGet("cockpit_collapsed", [])); on ? set.add(id) : set.delete(id); lsSet("cockpit_collapsed", [...set]);
+      if(!on) redrawCharts();
+    });
+    const move = dir => { const o = cardOrder(), same = sameView(o, id), k = same.indexOf(id) + dir; if(k < 0 || k >= same.length) return;
+      const i = o.indexOf(id), j = o.indexOf(same[k]);
+      [o[i], o[j]] = [o[j], o[i]]; lsSet("cockpit_order_v4", o); applyOrder(); redrawCharts(); };
+    c.querySelector(".move.up").addEventListener("click", () => move(-1));
+    c.querySelector(".move.down").addEventListener("click", () => move(1));
+  });
+  applyOrder();
+  document.getElementById("edit-btn").addEventListener("click", e => {
+    const on = !board.classList.contains("editing"); board.classList.toggle("editing", on);
+    e.currentTarget.setAttribute("aria-pressed", String(on)); e.currentTarget.textContent = on ? "Fertig" : "Anpassen";
+  });
+
+  // ---------- Bereiche Start / Trading / YouTube (Adresse #trading usw., pro Gerät gemerkt) ----------
+  const VIEWS = ["start","trading","youtube","sport","rezepte"];
+  function setView(v, push){
+    if(!VIEWS.includes(v)) v = "start";
+    document.getElementById("app").dataset.cur = v;
+    document.querySelectorAll("#views button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
+    lsSet("cockpit_view", v);
+    if(push) history.replaceState(null, "", v === "start" ? location.pathname : "#" + v);
+    redrawCharts();
+  }
+  // Unterbereiche im Trading (pro Gerät gemerkt); versteckte Diagramme haben keine Breite, daher neu zeichnen
+  const SUBS = ["kop","week","bots","own"];
+  function setSub(v){
+    if(!SUBS.includes(v)) v = "kop";
+    document.getElementById("app").dataset.sub = v;
+    document.querySelectorAll("#subnav button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.s === v)));
+    lsSet("cockpit_sub", v);
+    applyOrder(); renderPositions(); redrawCharts();
+  }
+  document.querySelectorAll("#subnav button").forEach(b => b.addEventListener("click", () => setSub(b.dataset.s)));
+  document.querySelectorAll(".strip [data-sub-go]").forEach(d => d.addEventListener("click", () => setSub(d.dataset.subGo)));
+  setSub(lsGet("cockpit_sub", "kop"));
+  document.querySelectorAll("#views button").forEach(b => b.addEventListener("click", () => { setView(b.dataset.v, true); window.scrollTo(0, 0); }));
+  document.querySelectorAll(".strip [data-go]").forEach(d => d.addEventListener("click", () => { setView(d.dataset.go, true); window.scrollTo(0, 0); }));
+  window.addEventListener("hashchange", () => setView(location.hash.slice(1) || "start"));
+  setView(location.hash.slice(1) || lsGet("cockpit_view", "start"));
+
+  document.getElementById("range").addEventListener("click", e => {
+    const btn = e.target.closest("button"); if(!btn) return;
+    range = +btn.dataset.d;
+    document.querySelectorAll("#range button").forEach(b => b.setAttribute("aria-pressed", b===btn));
+    renderChart();
+  });
+  const tbody = document.getElementById("bots");
+  const pick = tr => { if(!tr || !tr.dataset.id) return; selected = tr.dataset.id; renderTable(); renderDetail(); renderChart(); };
+  tbody.addEventListener("click", e => pick(e.target.closest("tr")));
+  tbody.addEventListener("keydown", e => { if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pick(e.target.closest("tr")); }});
+  let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { renderChart(); renderOwn(); renderBotSummary(); renderCopChart(); renderWeek(); }, 120); });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { renderChart(); renderOwn(); });
+  new MutationObserver(() => { renderChart(); renderOwn(); renderBotSummary(); }).observe(document.documentElement, {attributes:true, attributeFilter:["data-theme"]});
+
+  // ---------- Farbschema: System / Hell / Dunkel (pro Gerät gemerkt) ----------
+  const THEMES = ["system","light","dark"];
+  const THEME_LABEL = {system:"◐ Auto", light:"☀ Hell", dark:"☾ Dunkel"};
+  const THEME_TITLE = {system:"Farbschema folgt dem Gerät", light:"Helles Farbschema", dark:"Dunkles Farbschema"};
+  function storedTheme(){ try{ return localStorage.getItem("cockpit_theme") || "system"; }catch(e){ return "system"; } }
+  function applyTheme(t){
+    if(t === "system") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
+    try{ t === "system" ? localStorage.removeItem("cockpit_theme") : localStorage.setItem("cockpit_theme", t); }catch(e){}
+    const b = document.getElementById("theme-btn");
+    b.textContent = THEME_LABEL[t]; b.title = THEME_TITLE[t] + " – klicken zum Wechseln";
+    document.querySelector('meta[name="theme-color"]').setAttribute("content", getComputedStyle(document.body).backgroundColor);
+  }
+  document.getElementById("theme-btn").addEventListener("click", () => applyTheme(THEMES[(THEMES.indexOf(storedTheme()) + 1) % THEMES.length]));
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => applyTheme(storedTheme()));
+  applyTheme(storedTheme());
+  // ---------- Supabase: Login + Daten ----------
+  // Publishable Key ist öffentlich gedacht (steht auch im Rezeptbuch); geschützt wird über Login + RLS.
+  const SUPABASE_URL = "https://qqsxtzbukkneptegkbkf.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_pOBjg9lbOcJwV-4qz9ilAw_YZwADBCT";
+  const SESSION_KEY = "cockpit_session";
+
+  function loadSession(){ try{ return JSON.parse(localStorage.getItem(SESSION_KEY)); }catch(e){ return null; } }
+  function saveSession(s){ try{ s ? localStorage.setItem(SESSION_KEY, JSON.stringify(s)) : localStorage.removeItem(SESSION_KEY); }catch(e){} }
+
+  async function authRequest(grant, body){
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=${grant}`, {
+      method: "POST",
+      headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const data = await res.json().catch(() => ({}));
+    if(!res.ok) throw Object.assign(new Error(data.error_description || data.msg || data.message || ("HTTP " + res.status)), {status: res.status});
+    const s = { access_token: data.access_token, refresh_token: data.refresh_token,
+                expires_at: data.expires_at || Math.floor(Date.now()/1000) + (data.expires_in || 3600),
+                email: data.user && data.user.email };
+    saveSession(s);
+    return s;
+  }
+
+  async function validSession(){
+    const s = loadSession();
+    if(!s || !s.refresh_token) return null;
+    if(s.expires_at - 60 > Date.now()/1000) return s;
+    try{ return await authRequest("refresh_token", { refresh_token: s.refresh_token }); }
+    catch(e){ if(e.status >= 400 && e.status < 500) saveSession(null); return null; }
+  }
+
+  async function sb(path){
+    const s = await validSession();
+    if(!s){ showLogin(); throw new Error("nicht angemeldet"); }
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+      headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + s.access_token },
+    });
+    if(res.status === 401){ saveSession(null); showLogin(); throw new Error("Sitzung abgelaufen"); }
+    if(!res.ok) throw new Error("HTTP " + res.status);
+    return res.json();
+  }
+
+  async function sbSend(method, path, body){
+    const s = await validSession();
+    if(!s){ showLogin(); throw new Error("nicht angemeldet"); }
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {method,
+      headers:{apikey:SUPABASE_KEY, Authorization:"Bearer " + s.access_token, "Content-Type":"application/json", Prefer:"return=minimal"},
+      body: body === undefined ? undefined : JSON.stringify(body)});
+    if(res.status === 401){ saveSession(null); showLogin(); throw new Error("Sitzung abgelaufen"); }
+    if(!res.ok) throw new Error("HTTP " + res.status);
+  }
+  async function sbPatch(path, body){
+    const s = await validSession();
+    if(!s){ showLogin(); throw new Error("nicht angemeldet"); }
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {method:"PATCH",
+      headers:{apikey:SUPABASE_KEY, Authorization:"Bearer " + s.access_token, "Content-Type":"application/json", Prefer:"return=minimal"}, body:JSON.stringify(body)});
+    if(res.status === 401){ saveSession(null); showLogin(); throw new Error("Sitzung abgelaufen"); }
+    if(!res.ok) throw new Error("HTTP " + res.status);
+  }
+
+  // ---------- Rezeptbuch ----------
+  function startOfWeek(d){ const x = new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate() - ((x.getDay()+6)%7)); return x; }
+  async function loadRecipes(){
+    const list = document.getElementById("rec-list"), APP = "https://martincode27.github.io/Rezepte/";
+    try{
+      const [rows, pantry] = await Promise.all([
+        sb("recipes?select=id,name,emoji,image_url,categories,difficulty,time_prep,time_cook,created_at&order=created_at.desc"),
+        sb("pantry_items?select=id").catch(() => null),
+      ]);
+      const week = startOfWeek(new Date()), month = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+      document.getElementById("rec-total").textContent = rows.length;
+      document.getElementById("rec-week").textContent = "+" + rows.filter(r => new Date(r.created_at) >= week).length;
+      document.getElementById("rec-month").textContent = "+" + rows.filter(r => new Date(r.created_at) >= month).length;
+      document.getElementById("rec-pantry").textContent = pantry ? pantry.length : "–";
+      const mins = r => (r.time_prep || 0) + (r.time_cook || 0);
+      const img = (r, cls) => /^https:\/\//.test(r.image_url || "") ? `<img src="${esc(r.image_url)}" alt="" loading="lazy">` : `<div class="ph">${esc(r.emoji || "🍽️")}</div>`;
+      // Vorschlag des Tages: fest pro Tag (gleicher Vorschlag bei jedem Neuladen), "Anderer" würfelt neu
+      let pickIdx = rows.length ? (Math.floor(Date.now() / 864e5) * 7919) % rows.length : 0;
+      const renderPick = () => {
+        const r = rows[pickIdx]; if(!r){ document.getElementById("rec-pick").innerHTML = ""; return; }
+        document.getElementById("rec-pick").innerHTML = `${img(r)}<div><div class="lbl">Was koche ich heute?</div><h3>${r.emoji ? esc(r.emoji) + " " : ""}${esc(r.name)}</h3>
+          <div class="meta">${mins(r) ? `<span>⏱ ${mins(r)} Min.</span>` : ""}${r.difficulty ? `<span>${esc(r.difficulty)}</span>` : ""}${(r.categories || []).slice(0,3).map(c => `<span>${esc(c)}</span>`).join("")}</div>
+          <div style="margin-top:10px;display:flex;gap:8px"><a class="link sm" href="${APP}">Im Rezeptbuch ↗</a><button type="button" class="link sm" id="rec-reroll">🎲 Anderer</button></div></div>`;
+        document.getElementById("rec-reroll").onclick = () => { pickIdx = Math.floor(Math.random() * rows.length); renderPick(); };
+      };
+      renderPick();
+      list.innerHTML = rows.slice(0,8).map(r => `<a class="rec-card" href="${APP}">${img(r)}<span class="t">${r.emoji ? esc(r.emoji) + " " : ""}${esc(r.name)}</span>
+          <span class="m">${new Date(r.created_at).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})}${mins(r) ? " · " + mins(r) + " Min." : ""}</span></a>`).join("") || '<div class="muted">Noch keine Rezepte.</div>';
+      const cats = {}; rows.forEach(r => (r.categories || []).forEach(c => cats[c] = (cats[c] || 0) + 1));
+      document.getElementById("rec-cats").innerHTML = Object.entries(cats).sort((a,b) => b[1] - a[1]).map(([c,n]) => `<span>${esc(c)} <b class="num">${n}</b></span>`).join("");
+    }catch(e){
+      list.innerHTML = `<div class="err">Rezepte konnten nicht geladen werden (${esc(e.message)}).</div>`;
+    }
+  }
+
+  // ---------- To-dos (Tabelle todos, SQL 014) ----------
+  let TODOS = [];
+  const isoLocal = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  const plusDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return isoLocal(d); };
+  function todoDate(f){
+    if(!f) return "";
+    const today = isoLocal(new Date());
+    if(f === today) return "heute";
+    if(f === plusDays(1)) return "morgen";
+    if(f === plusDays(-1)) return "gestern";
+    return new Date(f + "T12:00:00").toLocaleDateString("de-DE", {weekday:"short", day:"2-digit", month:"2-digit"});
+  }
+  function todoLi(t, done){
+    const late = !done && t.faellig && t.faellig < isoLocal(new Date());
+    return `<li><input type="checkbox" data-id="${esc(t.id)}" ${done ? "checked" : ""} aria-label="${done ? "Wieder öffnen" : "Erledigt"}: ${esc(t.titel)}">
+      <span class="tt" title="${esc(t.notiz || "")}">${esc(t.titel)}</span>
+      <span class="td ${late ? "late" : ""}">${done ? (t.erledigt_am ? "erledigt " + todoDate(isoLocal(new Date(t.erledigt_am))) : "") : todoDate(t.faellig)}</span>
+      <button type="button" class="x" data-del="${esc(t.id)}" title="Löschen" aria-label="Löschen: ${esc(t.titel)}">✕</button></li>`;
+  }
+  function renderTodos(){
+    const today = isoLocal(new Date()), week = plusDays(7);
+    const open = TODOS.filter(t => !t.erledigt).sort((a,b) => (a.faellig || "9999") < (b.faellig || "9999") ? -1 : (a.faellig || "9999") > (b.faellig || "9999") ? 1 : a.created_at < b.created_at ? -1 : 1);
+    const done = TODOS.filter(t => t.erledigt).sort((a,b) => (b.erledigt_am || "") < (a.erledigt_am || "") ? -1 : 1).slice(0, 15);
+    const groups = [
+      ["Überfällig", open.filter(t => t.faellig && t.faellig < today), "late"],
+      ["Heute", open.filter(t => t.faellig === today), ""],
+      ["Nächste 7 Tage", open.filter(t => t.faellig && t.faellig > today && t.faellig <= week), ""],
+      ["Später", open.filter(t => t.faellig && t.faellig > week), ""],
+      ["Ohne Datum", open.filter(t => !t.faellig), ""],
+    ].filter(g => g[1].length);
+    document.getElementById("todo-stand").textContent = open.length ? `${open.length} offen` : "";
+    document.getElementById("todo-list").innerHTML =
+      (groups.length ? groups.map(([n, l, c]) => `<div class="todo-grp ${c}">${n}</div><ul class="todo-ul">${l.map(t => todoLi(t, false)).join("")}</ul>`).join("")
+                     : `<div class="muted" style="margin-top:8px">Alles erledigt. 🎉</div>`) +
+      (done.length ? `<details class="todo-done"><summary>Erledigt (${TODOS.filter(t => t.erledigt).length})</summary><ul class="todo-ul done">${done.map(t => todoLi(t, true)).join("")}</ul></details>` : "");
+    document.querySelectorAll("#todo-list input[type=checkbox]").forEach(cb => cb.addEventListener("change", async () => {
+      const t = TODOS.find(x => x.id === cb.dataset.id); if(!t) return;
+      const on = cb.checked; cb.disabled = true;
+      try{ await sbSend("PATCH", `todos?id=eq.${encodeURIComponent(t.id)}`, {erledigt: on, erledigt_am: on ? new Date().toISOString() : null});
+           t.erledigt = on; t.erledigt_am = on ? new Date().toISOString() : null; renderTodos(); }
+      catch(e){ cb.checked = !on; cb.disabled = false; alert("Konnte nicht speichern: " + e.message); }
+    }));
+    document.querySelectorAll("#todo-list [data-del]").forEach(b => b.addEventListener("click", async () => {
+      const t = TODOS.find(x => x.id === b.dataset.del); if(!t || !confirm(`„${t.titel}“ löschen?`)) return;
+      try{ await sbSend("DELETE", `todos?id=eq.${encodeURIComponent(t.id)}`); TODOS = TODOS.filter(x => x !== t); renderTodos(); }
+      catch(e){ alert("Konnte nicht löschen: " + e.message); }
+    }));
+  }
+  async function loadTodos(){
+    try{ TODOS = await sb("todos?select=*&order=created_at.desc&limit=300"); renderTodos(); }
+    catch(e){ document.getElementById("todo-list").innerHTML = `<div class="err">To-dos konnten nicht geladen werden (${esc(e.message)}).</div>`; }
+  }
+  document.querySelectorAll("#todo-quick button").forEach(b => b.addEventListener("click", () => {
+    document.getElementById("todo-faellig").value = b.dataset.d === "" ? "" : plusDays(+b.dataset.d);
+    document.querySelectorAll("#todo-quick button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    document.getElementById("todo-titel").focus();
+  }));
+  document.getElementById("todo-form").addEventListener("submit", async e => {
+    e.preventDefault();
+    const ti = document.getElementById("todo-titel"), fa = document.getElementById("todo-faellig");
+    const titel = ti.value.trim(); if(!titel) return;
+    try{
+      await sbSend("POST", "todos", [{titel, faellig: fa.value || null}]);
+      ti.value = ""; fa.value = ""; document.querySelectorAll("#todo-quick button").forEach(x => x.setAttribute("aria-pressed", "false"));
+      await loadTodos(); ti.focus();
+    }catch(err){ alert("Konnte nicht speichern: " + err.message); }
+  });
+
+  // ---------- Sport, Ziel: 4 Trainingstage pro Woche ----------
+  const SPORT_ZIEL = 4;
+  // Private Links stehen in der geschützten Tabelle, nicht im Code
+  async function loadLinks(){
+    try{ const [r] = await sb("einstellungen?select=wert&schluessel=eq.links"), u = r && r.wert && r.wert.sport, a = document.getElementById("lk-sport");
+      if(/^https:\/\//.test(u || "")){ a.href = u; a.hidden = false; } }catch(e){}
+  }
+  async function loadSport(){
+    const wkEl = document.getElementById("sp-week");
+    try{
+      const rows = await sb("sport_tage?select=tag,eintraege,aktualisiert&order=tag.desc&limit=200");
+      const T = {}; rows.forEach(r => T[r.tag] = r.eintraege || []);
+      // Block {t, i, r, d, n} (seit 2026-10-18) oder alter Text
+      const blk = b => typeof b === "string" ? {t: b, i: "", r: 0, d: [], n: ""} : b;
+      const kurz = b => (b = blk(b), b.t + (b.i ? " · " + b.i : ""));
+      const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+      const monday = d => { const x = new Date(d); x.setHours(12,0,0,0); x.setDate(x.getDate() - ((x.getDay()+6)%7)); return x; };
+      const kw = d => { const x = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const n = x.getUTCDay() || 7; x.setUTCDate(x.getUTCDate() + 4 - n); const y = new Date(Date.UTC(x.getUTCFullYear(),0,1)); return Math.ceil(((x - y) / 864e5 + 1) / 7); };
+      const weekDays = m => Array.from({length:7}, (_, i) => { const d = new Date(m); d.setDate(d.getDate() + i); return d; });
+      const count = m => weekDays(m).filter(d => T[iso(d)]).length;
+      const m0 = monday(new Date()), todayK = iso(new Date());
+      const n0 = count(m0), ok0 = n0 >= SPORT_ZIEL;
+      document.getElementById("sport-stand").textContent = rows.length ? "Stand " + ago(rows.reduce((a,r) => r.aktualisiert > a ? r.aktualisiert : a, "")) : "";
+      wkEl.innerHTML = `<div class="big num">${n0}<span class="muted" style="font-size:18px"> / ${SPORT_ZIEL}</span></div>
+        <div><div class="lbl" style="margin-bottom:6px">Diese Woche (KW ${kw(m0)})${ok0 ? " · Ziel erreicht 🎉" : ` · noch ${SPORT_ZIEL - n0}×`}</div>
+          <div class="sp-bar ${ok0 ? "ok" : ""}"><i style="width:${Math.min(100, n0 / SPORT_ZIEL * 100)}%"></i></div>
+          <div class="sp-dots">${weekDays(m0).map(d => `<span class="${T[iso(d)] ? "on" : ""} ${iso(d) === todayK ? "today" : ""}" title="${T[iso(d)] ? esc(T[iso(d)].map(kurz).join(" | ")) : ""}">${d.toLocaleDateString("de-DE",{weekday:"short"}).replace(".","")}</span>`).join("")}</div></div>`;
+      // Wochen: aktuelle + 7 zurück, Serie erreichter Wochen (abgeschlossene)
+      const first = rows.length ? monday(new Date(rows.reduce((a,r) => r.tag < a ? r.tag : a, rows[0].tag) + "T12:00:00")) : m0;  // erst ab dem ersten Eintrag zählen
+      const weeks = Array.from({length:8}, (_, i) => { const m = new Date(m0); m.setDate(m.getDate() - 7*i); return m; }).filter(m => m >= first);
+      let streak = 0; for(let i = 1; i < 60; i++){ const m = new Date(m0); m.setDate(m.getDate() - 7*i); if(m >= first && count(m) >= SPORT_ZIEL) streak++; else break; }
+      if(ok0) streak++;
+      document.getElementById("sp-weeks").innerHTML = weeks.map((m, i) => {
+        const n = count(m), ok = n >= SPORT_ZIEL, e = new Date(m); e.setDate(e.getDate() + 6);
+        return `<div class="sp-wk"><span>KW ${kw(m)} <span class="muted">${m.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})}–${e.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})}</span></span>
+          <div class="sp-bar ${ok ? "ok" : ""}"><i style="width:${Math.min(100, n / SPORT_ZIEL * 100)}%"></i></div>
+          <span class="r num">${ok ? "✓" : i === 0 ? "" : "✗"} ${n}/${SPORT_ZIEL}</span></div>`;
+      }).join("") + `<div class="muted" style="font-size:12.5px;margin-top:4px">${streak ? `${streak} ${streak === 1 ? "Woche" : "Wochen"} in Folge Ziel erreicht` : "Noch keine Serie – 4 Trainingstage in einer Woche starten sie."}</div>`;
+      // Trainings nach Kalenderwochen (letzte 8 Wochen mit Einträgen), je Training Überbegriff + Details
+      const gruppen = [];
+      rows.forEach(r => {
+        const m = monday(new Date(r.tag + "T12:00:00")), k = iso(m);
+        let g = gruppen.find(x => x.k === k);
+        if(!g){ if(gruppen.length >= 8) return; g = {k, m, tage: []}; gruppen.push(g); }
+        g.tage.push(r);
+      });
+      const fmt = n => n.toLocaleString("de-DE");
+      document.getElementById("sp-days").innerHTML = gruppen.length ? gruppen.map(g => {
+        const e = new Date(g.m); e.setDate(e.getDate() + 6);
+        const reps = g.tage.reduce((a, r) => a + (r.eintraege || []).reduce((s, b) => s + (blk(b).r || 0), 0), 0);
+        return `<li class="sp-kw"><span>KW ${kw(g.m)} <span class="muted">${g.m.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})}–${e.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})}</span></span>
+            <span class="muted">${g.tage.length} ${g.tage.length === 1 ? "Trainingstag" : "Trainingstage"}${reps ? ` · ${fmt(reps)} Wdh.` : ""}</span></li>` +
+          g.tage.map(r => `<li><span class="d">${new Date(r.tag + "T12:00:00").toLocaleDateString("de-DE",{weekday:"short", day:"2-digit", month:"2-digit"})}</span>
+            <span class="e">${(r.eintraege || []).map(blk).map(b => `<div class="sp-b"><div class="sp-t">${esc(b.t)}${b.i ? ` <span class="sp-i">${esc(b.i)}</span>` : ""}</div>
+              ${b.d && b.d.length ? `<ul>${b.d.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}${b.n ? `<div class="sp-n">${esc(b.n)}</div>` : ""}</div>`).join("")}</span></li>`).join("");
+      }).join("")
+        : `<li class="muted" style="display:block">Noch keine Trainings übertragen.</li>`;
+    }catch(e){
+      wkEl.innerHTML = `<div class="err">Sport konnte nicht geladen werden (${esc(e.message)}).</div>`;
+    }
+  }
+
+  // ---------- Projekte ----------
+  async function loadProjects(){
+    const list = document.getElementById("proj-list");
+    try{
+      const ps = await sb("projects?select=name,status,ziel,naechster_schritt,offen&order=reihenfolge,name");
+      document.getElementById("proj-stand").textContent = ps.length ? `${ps.filter(p => p.status === "aktiv").length} aktiv` : "";
+      list.innerHTML = ps.length ? ps.map(p => {
+        const n = (p.offen || []).length;
+        return `<li><span class="pd ${esc(p.status)}" title="${esc(p.status)}"></span><span class="pn">${esc(p.name)}${p.status !== "aktiv" ? ` <span class="muted" style="font-weight:500">· ${p.status === "pausiert" ? "pausiert" : "ruht"}</span>` : ""}</span>
+          ${p.ziel ? `<span class="pz">${esc(p.ziel)}</span>` : ""}
+          <span class="ps" title="${esc(p.naechster_schritt || "")}">→ ${esc(p.naechster_schritt || "–")}${n ? ` · ${n} offen` : ""}</span></li>`;
+      }).join("") : `<li class="muted">Noch keine Projekte gemeldet.</li>`;
+    }catch(e){
+      list.innerHTML = `<li class="err">Projekte konnten nicht geladen werden (${esc(e.message)}).</li>`;
+    }
+  }
+
+  // ---------- Ansichten ----------
+  const loginEl = document.getElementById("login"), appEl = document.getElementById("app");
+  function showLogin(){ appEl.hidden = true; loginEl.hidden = false; document.getElementById("login-email").focus(); }
+  function showApp(){ loginEl.hidden = true; appEl.hidden = false; renderAll(); }
+
+  document.getElementById("login-form").addEventListener("submit", async e => {
+    e.preventDefault();
+    const btn = document.getElementById("login-btn"), err = document.getElementById("login-err");
+    btn.disabled = true; btn.textContent = "Anmelden …"; err.hidden = true;
+    try{
+      await authRequest("password", { email: document.getElementById("login-email").value.trim(), password: document.getElementById("login-pass").value });
+      document.getElementById("login-pass").value = "";
+      showApp();
+    }catch(ex){
+      err.textContent = ex.status === 400 ? "E-Mail oder Passwort falsch." : "Anmeldung fehlgeschlagen: " + ex.message;
+      err.hidden = false;
+    }finally{ btn.disabled = false; btn.textContent = "Anmelden"; }
+  });
+
+  document.getElementById("logout").addEventListener("click", async () => {
+    const s = loadSession();
+    saveSession(null);
+    if(s) fetch(`${SUPABASE_URL}/auth/v1/logout`, { method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + s.access_token } }).catch(() => {});
+    showLogin();
+  });
+
+  validSession().then(s => s ? showApp() : showLogin());
+})();
+</script>
+<style>
+/* Uebergang Dashboard <-> Welt: das Dashboard ist der Bildschirm des PCs im Haus */
+html.welt-weg, html.welt-weg body{background:#05070f!important;overflow:hidden}
+html.welt-weg #app{background:var(--bg);transform:scale(.38);filter:brightness(.5);border-radius:18px;box-shadow:0 0 0 12px #15181f;transition:transform .6s cubic-bezier(.6,0,.4,1),filter .6s,border-radius .6s,box-shadow .6s}
+@keyframes welt-her{from{transform:scale(.38);filter:brightness(.5);border-radius:18px;box-shadow:0 0 0 12px #15181f}to{transform:none;filter:none;border-radius:0;box-shadow:none}}
+html.welt-her body{background:#05070f}
+html.welt-her #app{background:var(--bg);animation:welt-her .7s cubic-bezier(.2,.7,.2,1) both}
+</style>
+<script>
+(function(){
+  var ruhig = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches, app = document.getElementById("app"), wl = document.getElementById("welt-link");
+  function mitte(){ if(app) app.style.transformOrigin = "50% " + (window.scrollY + innerHeight * .45 - app.getBoundingClientRect().top - window.scrollY) + "px"; }
+  if(wl) wl.addEventListener("click", function(e){ if(ruhig || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); mitte(); document.documentElement.classList.add("welt-weg"); setTimeout(function(){ location.href = wl.href; }, 620); });
+  if(location.hash === "#aus=welt"){ try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){}
+    if(!ruhig){ document.documentElement.classList.add("welt-her"); var lg = document.getElementById("login"), w = function(){ if(app && !app.hidden){ mitte(); setTimeout(function(){ document.documentElement.classList.remove("welt-her"); }, 800); } else if(lg && !lg.hidden) document.documentElement.classList.remove("welt-her"); else setTimeout(w, 50); }; w(); setTimeout(function(){ document.documentElement.classList.remove("welt-her"); }, 4000); } }
+  addEventListener("pageshow", function(e){ if(e.persisted) document.documentElement.classList.remove("welt-weg"); });
+})();
+</script>
+</body>
+</html>
